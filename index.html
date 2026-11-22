@@ -1466,6 +1466,18 @@ function unassignedTotal() {
   (DB.expenses || []).forEach(x => { if (!(x.project || '').trim()) t += num(x.amount); });
   return t;
 }
+/* خانة المشروع = قايمة اختيار (مش كتابة) — في كل البرنامج. الاختيارات = المشاريع المسجلة،
+   ولو القيمة الحالية مش منهم (حساب قديم لكذا مشروع مثلاً) بتفضل ظاهرة كاختيار عشان ماتضيعش. */
+function projSel(id, cur, blank, attrs) {
+  const list = projectNames().filter(n => n !== UNASSIGNED);
+  const raw = String(cur == null ? '' : cur).trim();
+  let c = raw ? canonProject(raw) : '';
+  if (c === UNASSIGNED) c = '';
+  const sel = c && list.indexOf(c) > -1 ? c : raw;
+  const opts = list.slice();
+  if (sel && opts.indexOf(sel) < 0) opts.push(sel);
+  return `<select id="${id}" ${attrs || ''}><option value="">${esc(blank || '— اختار المشروع —')}</option>${opts.map(n => `<option value="${esc(n)}" ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+}
 function projectNames() {
   const reg = (DB && DB.settings && DB.settings.projects) || [];
   const used = [];
@@ -7161,8 +7173,7 @@ function openQuickItem(pid) {
   const opts = projectNames().filter(n => n !== UNASSIGNED);
   modal('إضافة بند — ' + p.name, `
     <div class="note">اختار المشروع الأول، والبرنامج يحطّ البند في حساب ${esc(p.name)} بتاع المشروع ده — لو مفيش حساب، هيتعمل واحد جديد تلقائي.</div>
-    <div class="f"><label>المشروع *</label><input id="qiProj" list="qiProjList" placeholder="R-06" oninput="qiProjChange('${pid}')">
-      <datalist id="qiProjList">${opts.map(n => `<option>${esc(n)}</option>`).join('')}</datalist></div>
+    <div class="f"><label>المشروع *</label>${projSel('qiProj', '', '— اختار المشروع —', `oninput="qiProjChange('${pid}')"`)}</div>
     <div id="qiAccBox" style="margin-bottom:12px"></div>
     <div class="grid2">
       <div class="f"><label>البند *</label><input id="qiDesc" placeholder="مثال: نقل رملة"></div>
@@ -7264,8 +7275,7 @@ function openPurchase(presetSup) {
         </select>
         <div id="puNewSup" style="margin-top:8px;display:none"><input id="puNewName" placeholder="اسم المورد الجديد" oninput="puResolve()"></div>
       </div>
-      <div class="f"><label>المشروع *</label><input id="puProj" list="puProjList" placeholder="R-06" oninput="puResolve()">
-        <datalist id="puProjList">${projs.map(n => `<option>${esc(n)}</option>`).join('')}</datalist></div>
+      <div class="f"><label>المشروع *</label>${projSel('puProj', '', '— اختار المشروع —', `oninput="puResolve()"`)}</div>
     </div>
     <div id="puAccBox" style="margin-bottom:10px"></div>
     <div class="grid2">
@@ -7516,8 +7526,7 @@ function openWork(presetCon) {
         </select>
         <div id="wkNewCon" style="margin-top:8px;display:none"><input id="wkNewName" placeholder="اسم المقاول الجديد" oninput="wkConChange()"></div>
       </div>
-      <div class="f"><label>المشروع *</label><input id="wkProj" list="wkProjList" placeholder="R-06" oninput="wkResolveNew()">
-        <datalist id="wkProjList">${projectNames().filter(n => n !== UNASSIGNED).map(n => `<option>${esc(n)}</option>`).join('')}</datalist></div>
+      <div class="f"><label>المشروع *</label>${projSel('wkProj', '', '— اختار المشروع —', `oninput="wkResolveNew()"`)}</div>
     </div>
     <div id="wkAccBox" style="margin-bottom:10px"></div>
     <div class="grid2">
@@ -7703,8 +7712,7 @@ function openAcc(pid, aid) {
     <div class="f"><label>اسم الحساب *</label><input id="aName" value="${esc(a ? a.name : '')}" placeholder="مثال: مباني الدور الثالث علوي"></div>
     <div class="grid2">
       <div class="f"><label>المشروع ${a && !(a.project || '').trim() ? '<span style="color:var(--red)">— مش محدد! التكلفة مش داخلة في أي مشروع</span>' : ''}</label>
-        <input id="aProj" list="projList" value="${esc(a ? a.project : (UI.filterProject || ''))}" placeholder="R-06" style="${a && !(a.project || '').trim() ? 'border-color:#FCA5A5;background:#FEF2F2' : ''}">
-        <datalist id="projList">${projectNames().map(x => `<option>${esc(x)}</option>`).join('')}</datalist></div>
+        ${projSel('aProj', a ? a.project : (UI.filterProject || ''), '— من غير مشروع —', `style="${a && !(a.project || '').trim() ? 'border-color:#FCA5A5;background:#FEF2F2' : ''}"`)}</div>
       <div class="f"><label>طريقة الحساب</label><select id="aMode" onchange="toggleAgreed()">
         <option value="items" ${!a || a.mode === 'items' ? 'selected' : ''}>بالبنود — الإجمالي من البنود</option>
         <option value="lump" ${a && a.mode === 'lump' ? 'selected' : ''}>مقطوعية — اتفاق بمبلغ محدد</option>
@@ -7830,8 +7838,7 @@ function openItem(pid, aid, iid) {
     </div>
     <div class="grid2">
       <div class="f"><label>الإجمالي</label><input id="iAmount" class="money" data-money data-live="calcItem" value="${it ? fmtMoney(it.amount) : ''}" placeholder="بيتحسب تلقائي"></div>
-      <div class="f"><label>المشروع *</label><input id="iProj" list="projListI" oninput="projHint()" onchange="projHint()" value="${esc(it ? (it.proj || accProject(a) === UNASSIGNED ? (it.proj || '') : accProject(a)) : (accProject(a) === UNASSIGNED ? '' : accProject(a)))}" placeholder="R-06">
-        <datalist id="projListI">${projectNames().filter(n => n !== UNASSIGNED).map(n => `<option>${esc(n)}</option>`).join('')}</datalist>
+      <div class="f"><label>المشروع *</label>${projSel('iProj', it ? (it.proj || accProject(a) === UNASSIGNED ? (it.proj || '') : accProject(a)) : (accProject(a) === UNASSIGNED ? '' : accProject(a)), '— اختار المشروع —', `oninput="projHint()" onchange="projHint()"`)}
         <div class="hint-k" id="projHint">البند مش هيتحسب في تكلفة أي مشروع لو الخانة دي فاضية.</div></div>
     </div>
     <div class="grid2">
@@ -10856,8 +10863,7 @@ function openCarry(presetProj) {
   modal('ترحيل رصيد سابق لمشروع', `
     <div class="note">لو عندك تكلفة إجمالية قديمة لمشروع (توريدات ونثريات ومصاريف متجمّعة) مش عايز تفصّلها، سجّلها هنا كرقم واحد. هيتضاف لتكلفة المشروع، وأي بند جديد بعد كده بيتكمّل فوقه عادي.</div>
     <div class="grid2">
-      <div class="f"><label>المشروع *</label><input id="cyProj" list="cyProjList" value="${esc(presetProj || '')}" placeholder="R-06">
-        <datalist id="cyProjList">${projs.map(n => `<option>${esc(n)}</option>`).join('')}</datalist></div>
+      <div class="f"><label>المشروع *</label>${projSel('cyProj', presetProj || '', '— اختار المشروع —', ``)}</div>
       <div class="f"><label>التكلفة الإجمالية المرحّلة *</label><input id="cyAmount" class="money" data-money placeholder="مثال: 32,000,000"></div>
     </div>
     <div class="grid2">
@@ -11616,8 +11622,7 @@ function openIncome(id) {
       <div class="f"><label>التاريخ</label><input id="nDate" data-date value="${x ? (x.date ? dsp(x.date) : '') : dsp(todayISO())}"${x && !x.date ? ' placeholder="من غير تاريخ — اكتبه لو تعرفه"' : ''}></div>
     </div>
     <div class="grid3">
-      <div class="f"><label>المشروع (اختياري)</label><input id="nProj" list="incProjList" value="${esc(x ? (canonProject(x.project) === UNASSIGNED ? '' : canonProject(x.project)) : (UI.filterProject || ''))}">
-        <datalist id="incProjList">${projectNames().filter(n => n !== UNASSIGNED).map(p => `<option>${esc(p)}</option>`).join('')}</datalist></div>
+      <div class="f"><label>المشروع (اختياري)</label>${projSel('nProj', x ? (canonProject(x.project) === UNASSIGNED ? '' : canonProject(x.project)) : (UI.filterProject || ''), '— من غير مشروع —', ``)}</div>
       <div class="f"><label>طريقة الاستلام</label><input id="nMethod" list="incMethList" value="${esc(x ? x.method : '')}" oninput="incSyncTre()" placeholder="نقدي / انستاباي / بنك">
         <datalist id="incMethList">${METHODS.map(m => `<option>${m}</option>`).join('')}</datalist></div>
       <div class="f"><label>دخلت في خزنة</label><select id="nTre">${TREASURIES.map(t => `<option ${x && x.treasury === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
@@ -12158,8 +12163,7 @@ function openExpense(id, custodyId) {
     <div class="grid3">
       <div class="f"><label>الباب</label><input id="eCat" list="catList" value="${esc(x ? x.cat : '')}" placeholder="نقل ومواصلات">
         <datalist id="catList">${EXPENSE_CATS.map(c => `<option>${c}</option>`).join('')}</datalist></div>
-      <div class="f"><label>المشروع</label><input id="eProj" list="projList3" value="${esc(x ? x.project : (UI.filterProject || ''))}">
-        <datalist id="projList3">${projectNames().map(p => `<option>${esc(p)}</option>`).join('')}</datalist></div>
+      <div class="f"><label>المشروع</label>${projSel('eProj', x ? x.project : (UI.filterProject || ''), '— من غير مشروع —', ``)}</div>
       <div class="f"><label>التاريخ</label><input id="eDate" data-date value="${x ? (x.date ? dsp(x.date) : '') : dsp(todayISO())}"${x && !x.date ? ' placeholder="من غير تاريخ — اكتبه لو تعرفه"' : ''}></div>
     </div>
     <div class="grid2">
@@ -12214,8 +12218,7 @@ function openWorker(id) {
     </div>
     <div class="grid3">
       <div class="f"><label>اليومية</label><input id="wRate" class="money" data-money value="${w ? fmtMoney(w.rate) : ''}"></div>
-      <div class="f"><label>المشروع الافتراضي</label><input id="wProj" list="projList4" value="${esc(w ? w.project : '')}">
-        <datalist id="projList4">${projectNames().map(p => `<option>${esc(p)}</option>`).join('')}</datalist></div>
+      <div class="f"><label>المشروع الافتراضي</label>${projSel('wProj', w ? w.project : '', '— من غير مشروع —', ``)}</div>
       <div class="f"><label>التليفون</label><input id="wPhone" dir="ltr" value="${esc(w ? w.phone : '')}"></div>
     </div>
     <div class="f"><label>ملاحظات</label><input id="wNote" value="${esc(w ? w.note : '')}"></div>`,
@@ -12255,8 +12258,7 @@ function openDays(id) {
       <div class="f"><label>التاريخ</label><input id="dDate" data-date value="${dsp(todayISO())}"></div>
     </div>
     <div class="grid2">
-      <div class="f"><label>المشروع</label><input id="dProj" list="projList5" value="${esc(w.project || '')}">
-        <datalist id="projList5">${projectNames().map(p => `<option>${esc(p)}</option>`).join('')}</datalist></div>
+      <div class="f"><label>المشروع</label>${projSel('dProj', w.project || '', '— من غير مشروع —', ``)}</div>
       <div class="f"><label>البيان</label><input id="dNote" placeholder="شغل الدور الثالث…"></div>
     </div>
     <div class="calc-box" id="daysBox"></div>`,
@@ -12320,8 +12322,7 @@ function openCustody(id) {
   modal(c ? 'تعديل عهدة ' + c.holder : 'عهدة جديدة', `
     <div class="grid2">
       <div class="f"><label>مع مين *</label><input id="cHolder" value="${esc(c ? c.holder : '')}" placeholder="م. اسلام / الملاحظ"></div>
-      <div class="f"><label>المشروع</label><input id="cProj" list="projList6" value="${esc(c ? c.project : '')}">
-        <datalist id="projList6">${projectNames().map(p => `<option>${esc(p)}</option>`).join('')}</datalist></div>
+      <div class="f"><label>المشروع</label>${projSel('cProj', c ? c.project : '', '— من غير مشروع —', ``)}</div>
     </div>
     ${!c ? `<div class="grid2">
       <div class="f"><label>مبلغ العهدة</label><input id="cAmount" class="money" data-money></div>
