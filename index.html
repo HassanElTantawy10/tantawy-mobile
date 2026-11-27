@@ -6842,9 +6842,67 @@ function acGroups(el) {
   for (const [re, grps] of AC_FIELDS) if (re.test(id)) return grps;
   return null;   // خانة مش معروفة: الكلمة بس
 }
+/* خانة اسم البند: الاقتراحات من أصناف الطرف ده بس (المورد / المقاول) — مش من أطراف تانية.
+   بيرجّع {p, a} (a = null لو الحساب لسه مش معروف)، أو undefined لو الخانة مش خانة بند. */
+function acItemAcc(el) {
+  const id = el.id || '';
+  let p = null, a = null;
+  if (id === 'iDesc') { const c = window._itemCtx || {}; p = c.pid ? findParty(c.pid) : null; a = p ? findAcc(p, c.aid) : null; }
+  else if (/^g\d+n$/.test(id)) { const c = window._gridCtx || {}; p = c.pid ? findParty(c.pid) : null; a = p ? findAcc(p, c.aid) : null; }
+  else if (id === 'qiDesc') {
+    const c = window._qiCtx || {}, r = c.resolved; p = c.pid ? findParty(c.pid) : null;
+    if (p && r) a = r.mode === 'use' ? findAcc(p, r.aid) : r.mode === 'choose' ? findAcc(p, sval('qiAccSel')) : null;
+  }
+  else if (id === 'puDesc') {
+    const v = sval('puSup'), proj = sval('puProj') ? canonProject(sval('puProj')) : '';
+    p = v && v !== '__new' ? findParty(v) : null;
+    if (p && proj) { const m = accountsForProject(p, proj); a = m.length === 1 ? m[0] : m.length > 1 ? findAcc(p, sval('puAccSel')) : null; }
+  }
+  else if (id === 'wkDesc') {
+    const v = sval('wkCon'), aid = sval('wkAcc');
+    p = v && v !== '__new' ? findParty(v) : null;
+    a = p && aid && aid !== '__new' ? findAcc(p, aid) : null;
+  }
+  else return undefined;
+  return { p, a };
+}
+/* الاقتراحات من أصناف الطرف ده بس (كل حساباته) — بنود الحساب الحالي ليها أولوية. مفيش أي اقتراح من طرف تاني. */
+function acSuggestItems(val, a, p) {
+  const list = [];
+  if (p) p.accounts.forEach(x => { if (!x.refOnly || x === a) x.items.forEach(i => list.push({ i, own: x === a })); });
+  else if (a) a.items.forEach(i => list.push({ i, own: true }));
+  if (!list.length) return null;                                // طرف جديد / لسه مش متحدد — مفيش اقتراحات من برة
+  list.sort((x, y) => (x.i.date || '').localeCompare(y.i.date || ''));
+  const q = acNorm(val), seen = new Map();
+  list.forEach((r, idx) => {
+    const v = String(r.i.desc || '').replace(/\s+/g, ' ').trim(); if (v.length < 2) return;
+    const k = acNorm(v), o = seen.get(k) || { v, n: 0, last: 0 };
+    o.n += r.own ? 2 : 1; o.last = idx + 1; o.v = v; seen.set(k, o);
+  });
+  const N = list.length;
+  let best = null;
+  seen.forEach((o, k) => {
+    if (k.length <= q.length || !k.startsWith(q)) return;
+    const sc = Math.log2(1 + o.n) * 10 + 8 * o.last / N;
+    if (!best || sc > best.s || (sc === best.s && o.v.length < best.v.length)) best = { v: o.v, s: sc };
+  });
+  if (best) return best.v;
+  /* تكملة الكلمة الأخيرة — من كلام بنود الحساب ده بس */
+  const mw = val.match(/(\S+)$/); if (!mw) return null;
+  const t = acNorm(mw[1]); if (t.length < 2) return null;
+  let bw = null;
+  seen.forEach(o => o.v.split(/[\s،,/()\-–—«»"]+/).forEach(w => {
+    const wk = acNorm(w); if (wk.length <= t.length || !wk.startsWith(t)) return;
+    const sc = Math.log2(1 + o.n) * 10 + 5 * o.last / N;
+    if (!bw || sc > bw.s) bw = { v: w, s: sc };
+  }));
+  return bw ? val.slice(0, val.length - mw[1].length) + bw.v : null;
+}
 function acSuggest(el) {
   const val = el.value || '';
   if (!val.trim() || el.selectionStart !== val.length || el.selectionEnd !== val.length) return null;
+  const sc = acItemAcc(el);
+  if (sc !== undefined) return acSuggestItems(val, sc.a, sc.p);   // اسم البند: من أصناف المورد / المقاول ده بس
   acFresh();
   const q = acNorm(val), grps = acGroups(el);
   const pid = (typeof UI !== 'undefined' && UI.pid) || null;
