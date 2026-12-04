@@ -898,7 +898,11 @@ function mobCompose(baseStr, outbox) {
     }));
     if (e.del) return;
     const p = parties.find(x => x.id === e.pid);
-    const a = p && (p.accounts || []).find(x => x.id === e.aid);
+    let a = p && (p.accounts || []).find(x => x.id === e.aid);
+    if (!a && p && /^mn/.test(String(e.aid || '')) && (e.aname || '').trim()) {
+      a = { id: e.aid, name: e.aname, project: e.aproj || '', mode: 'items', items: [], payments: [] };
+      p.accounts = p.accounts || []; p.accounts.push(a);
+    }
     if (!a) { e.orphan = true; return; }
     const row = JSON.parse(JSON.stringify(isItem ? e.item : e.pay));
     if (isItem && at !== null) a.items.splice(at, 0, row); else a[key].push(row);
@@ -7052,7 +7056,17 @@ function modal(title, body, footer, wide) {
 }
 function closeMobPrevOnEsc(e){ if (e && e.key === 'Escape') closeMobPrev(); }
 try { document.addEventListener('keydown', closeMobPrevOnEsc); } catch (e) { }
-function closeModal() { $('#modalRoot').innerHTML = ''; }
+function closeModal() { $('#modalRoot').innerHTML = ''; window._accNm = null; }
+/* خانة «اسم الحساب الجديد» في نوافذ التسجيل — اللي اتكتب فيها بيفضل لو الشاشة اترسمت تاني، ويرجع للاسم المقترح لو المشروع اتغيّر */
+function accNameBox(id, def, label) {
+  const k = window._accNm, v = k && k.id === id && k.def === def ? k.v : def;
+  return `<div class="f" style="margin:8px 0 0"><label>${label || 'اسم الحساب الجديد'}</label>
+    <input id="${id}" value="${esc(v)}" data-def="${esc(def)}" oninput="accNmKeep(this)" placeholder="${esc(def)}"></div>`;
+}
+function accNmKeep(el) { window._accNm = { id: el.id, def: el.getAttribute('data-def'), v: el.value }; }
+function accNameVal(id, def) { const v = sval(id); return v || def; }
+/* الحساب الجديد اللي بيتعمل على الموبايل رقمه بيبدأ بـ mn — اللاب بيعرفه بيه ويعمله بنفس الرقم والاسم لما البند يوصله */
+function newAccId() { return typeof MOB_VER !== 'undefined' ? 'mn' + uid() : uid(); }
 
 /* ضغط الصور قبل الحفظ */
 function attachPhoto(input, targetId) {
@@ -7300,7 +7314,7 @@ function saveQuickItem(pid) {
     if (!aid) { undoStack.pop(); return toast('اختار الحساب', 'err'); }
   } else {
     const name = sval('qiNewAcc') || ((p.type === 'contractor' ? 'أعمال ' : 'توريد ') + proj);
-    const a = normalizeAcc({ name, project: proj, mode: 'items', agreed: 0, adjust: 0, settled: false, refOnly: false, note: '', items: [], payments: [] });
+    const a = normalizeAcc({ id: newAccId(), name, project: proj, mode: 'items', agreed: 0, adjust: 0, settled: false, refOnly: false, note: '', items: [], payments: [] });
     p.accounts.push(a);
     aid = a.id;
     logAction('account', 'حساب جديد تلقائي لـ ' + p.name + ' في مشروع ' + proj + ': ' + name);
@@ -7385,7 +7399,7 @@ function puResolve() {
   const proj = sval('puProj') ? canonProject(sval('puProj')) : '';
   if (v === '__new' || !v || !proj) {
     box.innerHTML = v === '__new' && sval('puNewName') && proj
-      ? `<div class="note" style="background:#FFFBEB;border-color:#FDE68A;color:#78350F">هيتعمل مورد جديد «${esc(sval('puNewName'))}» وحساب توريد ${esc(proj)}</div>` : '';
+      ? `<div class="note" style="background:#FFFBEB;border-color:#FDE68A;color:#78350F">هيتعمل مورد جديد «${esc(sval('puNewName'))}» وحساب جديد في ${esc(proj)}:</div>${accNameBox('puNewAcc', 'توريد ' + proj)}` : '';
     return;
   }
   const p = findParty(v);
@@ -7396,7 +7410,7 @@ function puResolve() {
     box.innerHTML = `<div class="f"><label>فيه أكتر من حساب لـ ${esc(p.name)} في ${esc(proj)} — اختار</label>
       <select id="puAccSel">${matches.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>`;
   else
-    box.innerHTML = `<div class="note" style="background:#FFFBEB;border-color:#FDE68A;color:#78350F">هيتعمل حساب توريد جديد لـ ${esc(p.name)} في ${esc(proj)}</div>`;
+    box.innerHTML = `<div class="note" style="background:#FFFBEB;border-color:#FDE68A;color:#78350F">مفيش حساب لـ ${esc(p.name)} في ${esc(proj)} — هيتعمل حساب جديد:</div>${accNameBox('puNewAcc', 'توريد ' + proj)}`;
 }
 function savePurchase() {
   let sid = sval('puSup');
@@ -7424,9 +7438,9 @@ function savePurchase() {
   if (matches.length === 1) aid = matches[0].id;
   else if (matches.length > 1) { aid = sval('puAccSel') || matches[0].id; }
   else {
-    const a = normalizeAcc({ name: 'توريد ' + proj, project: proj, mode: 'items', items: [], payments: [] });
+    const a = normalizeAcc({ id: newAccId(), name: accNameVal('puNewAcc', 'توريد ' + proj), project: proj, mode: 'items', items: [], payments: [] });
     p.accounts.push(a); aid = a.id;
-    logAction('account', 'حساب توريد جديد لـ ' + p.name + ' في ' + proj);
+    logAction('account', 'حساب توريد جديد لـ ' + p.name + ' في ' + proj + ': ' + a.name);
   }
   const a = findAcc(p, aid);
   const qty = mval('puQty'), unit = sval('puUnit'), price = mval('puPrice');
@@ -7647,11 +7661,18 @@ function wkConChange() {
     return ap - bp;
   });
   box.innerHTML = `<div class="f"><label>حساب المقاول اللي البند يتسجل فيه *</label>
-    <select id="wkAcc">
+    <select id="wkAcc" onchange="wkAccChange()">
       ${sorted.map(a => `<option value="${a.id}">${esc(a.name)} — ${esc(accProject(a) === UNASSIGNED ? 'غير محدد' : accProject(a))}${proj && accCoversProject(a, proj) ? ' ✓' : ''}</option>`).join('')}
       <option value="__new">+ حساب جديد لمشروع ${esc(proj || '؟')}…</option>
     </select>
-    <div class="hint-k">الحسابات اللي في المشروع المختار عليها ✓ وبتظهر الأول.</div></div>`;
+    <div class="hint-k">الحسابات اللي في المشروع المختار عليها ✓ وبتظهر الأول.</div><div id="wkNewAccBox"></div></div>`;
+  wkAccChange();
+}
+/* «+ حساب جديد» في قايمة حسابات المقاول: خانة لاسمه */
+function wkAccChange() {
+  const b = $('#wkNewAccBox'); if (!b) return;
+  const proj = sval('wkProj') ? canonProject(sval('wkProj')) : '';
+  b.innerHTML = sval('wkAcc') === '__new' && proj ? accNameBox('wkNewAcc', 'أعمال ' + proj) : '';
 }
 function wkResolveNew() {
   const v = sval('wkCon');
@@ -7661,7 +7682,7 @@ function wkResolveNew() {
   const proj = sval('wkProj') ? canonProject(sval('wkProj')) : '';
   const nm = v === '__new' ? sval('wkNewName') : '';
   box.innerHTML = (proj && (v === '__new' ? nm : true))
-    ? `<div class="note" style="background:#FFFBEB;border-color:#FDE68A;color:#78350F">هيتعمل حساب جديد «أعمال ${esc(proj)}»${v === '__new' && nm ? ' لـ ' + esc(nm) : ''}</div>` : '';
+    ? `<div class="note" style="background:#FFFBEB;border-color:#FDE68A;color:#78350F">هيتعمل حساب جديد${v === '__new' && nm ? ' لـ ' + esc(nm) : ''} في ${esc(proj)}:</div>${accNameBox('wkNewAcc', 'أعمال ' + proj)}` : '';
 }
 function saveWork() {
   let cid = sval('wkCon');
@@ -7697,9 +7718,9 @@ function saveWork() {
   if (wkPm && wkPm.kind === 'move') aid = wkPm.to.id;
   else if (wkPm && wkPm.kind === 'create') aid = '__new';
   if (!aid || aid === '__new' || !findAcc(p, aid)) {
-    const a = normalizeAcc({ name: 'أعمال ' + proj, project: proj, mode: 'items', items: [], payments: [] });
+    const a = normalizeAcc({ id: newAccId(), name: accNameVal('wkNewAcc', 'أعمال ' + proj), project: proj, mode: 'items', items: [], payments: [] });
     p.accounts.push(a); aid = a.id;
-    logAction('account', 'حساب أعمال جديد لـ ' + p.name + ' في ' + proj);
+    logAction('account', 'حساب أعمال جديد لـ ' + p.name + ' في ' + proj + ': ' + a.name);
   }
   const a = findAcc(p, aid);
   const qty = mval('wkQty'), unit = sval('wkUnit'), price = mval('wkPrice'), pct = mval('wkPct') || 100;
@@ -12724,6 +12745,11 @@ save = function () {
     const rp = (MOB.refState.parties || []).find(x => x.id === p.id), ra = rp && (rp.accounts || []).find(x => x.id === a.id);
     if (ra && !(ra.project || '').trim()) a.project = ra.project;
   }));
+  /* حساب جديد اتعمل على الموبايل دلوقتي (رقمه mn… ومش في النسخة المرجعية) — مسموح لو اللاب اتحدّث، وبيتبعت مع أول بند */
+  (_cmp.parties || []).forEach(p => {
+    const rp = (MOB.refState.parties || []).find(x => x.id === p.id); if (!rp) return;
+    p.accounts = (p.accounts || []).filter(a => !(/^mn/.test(a.id) && !(rp.accounts || []).some(x => x.id === a.id) && mobLapNewAcc()));
+  });
   if (mobDataPart(_cmp) !== MOB.refData) return mobRevert();
 
   const now = new Date().toISOString();
@@ -12741,7 +12767,7 @@ save = function () {
     if (e.del || e.pid !== p.id || e.aid !== a.id || JSON.stringify(mobRowOf(e)) !== json) {
       Object.assign(e, { kind, pid: p.id, aid: a.id, pname: p.name, aname: a.name, del: false, rev: mobNextRev(e.rev), at: now });
       if (kind === 'item') { e.item = row; delete e.pay; } else { e.pay = row; delete e.item; }
-      if (kind === 'item') e.aproj = a.project || '';
+      e.aproj = a.project || '';                 // (السداد كمان — لو الحساب جديد اللاب محتاج مشروعه)
     }
   });
   /* اللي اتمسح */
@@ -12768,13 +12794,15 @@ manualSave = function () { mobSync(true); };
 /* «تسجيل بند أعمال» و«تسجيل مشترى» و«بند سريع» شغالين على الموبايل — بس على مقاول/مورد وحساب موجودين.
    المقاول/المورد الجديد أو الحساب الجديد بيتعمل من اللاب، فبنقول كده قبل الحفظ والفورم يفضل مفتوح زي ما هو. */
 const MOB_NEW_PARTY = 'المقاول أو المورد الجديد بيتضاف من اللاب — اختار واحد موجود';
-const MOB_NEW_ACC = 'مفيش حساب للطرف ده في المشروع ده — الحساب الجديد بيتعمل من اللاب. اختار مشروع ليه حساب، أو ضيف البند من جوه الحساب';
+const MOB_NEW_ACC = 'برنامج اللاب لسه ماتحدّثش عشان يستقبل حسابات جديدة من الموبايل — اعمل الحساب من اللاب، أو اختار مشروع ليه حساب';
+/* اللاب بيقول إنه بيعرف يعمل الحساب الجديد اللي جاي من الموبايل */
+function mobLapNewAcc() { return !!(MOB.base && /"mobCaps":\[[^\]]*"newacc"/.test(MOB.base)); }
 const _mobSaveWork = saveWork;
 saveWork = function () {
   const cid = sval('wkCon');
   if (cid === '__new') return toast(MOB_NEW_PARTY, 'err');
   const p = cid && findParty(cid);
-  if (p) { const aid = sval('wkAcc'); if (!aid || aid === '__new' || !findAcc(p, aid)) return toast(MOB_NEW_ACC, 'err'); }
+  if (p && !mobLapNewAcc()) { const aid = sval('wkAcc'); if (!aid || aid === '__new' || !findAcc(p, aid)) return toast(MOB_NEW_ACC, 'err'); }
   return _mobSaveWork.apply(this, arguments);
 };
 const _mobSavePurchase = savePurchase;
@@ -12782,13 +12810,13 @@ savePurchase = function () {
   const sid = sval('puSup');
   if (sid === '__new') return toast(MOB_NEW_PARTY, 'err');
   const p = sid && findParty(sid), proj = sval('puProj') ? canonProject(sval('puProj')) : '';
-  if (p && proj && !accountsForProject(p, proj).length) return toast(MOB_NEW_ACC, 'err');
+  if (p && proj && !accountsForProject(p, proj).length && !mobLapNewAcc()) return toast(MOB_NEW_ACC, 'err');
   return _mobSavePurchase.apply(this, arguments);
 };
 const _mobSaveQuickItem = saveQuickItem;
 saveQuickItem = function (pid) {
   const p = findParty(pid), raw = sval('qiProj');
-  if (p && raw && !accountsForProject(p, canonProject(raw)).length) return toast(MOB_NEW_ACC, 'err');
+  if (p && raw && !accountsForProject(p, canonProject(raw)).length && !mobLapNewAcc()) return toast(MOB_NEW_ACC, 'err');
   return _mobSaveQuickItem.apply(this, arguments);
 };
 
