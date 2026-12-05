@@ -794,6 +794,9 @@ table.mcards td:first-child{font-size:15.5px;color:var(--navy);padding-bottom:7p
 .lock-box{border-radius:22px !important}
 @media print{ .m2fab,.m2sheet{display:none !important} }
 
+.pw-hint{font-size:12.5px;margin-top:5px;color:var(--mut);line-height:1.6}
+.pw-hint.up{color:var(--red);font-weight:700}
+.pw-hint.down{color:var(--emer)}
 </style>
 </head>
 <body>
@@ -13294,6 +13297,99 @@ function m2accInProj(a, proj) { if (a.refOnly) return false; try { return accPro
 function m2projList() { return projectNames().filter(n => n !== UNASSIGNED || hasUnassigned()); }
 
 /* ---------- الرئيسية ---------- */
+/* ================= تنبيه وقوف المزامنة على الموبايل (syncalert) =================
+   لو فيه حركات على الموبايل ماوصلتش للاب من أكتر من MOB_STALL_MIN دقيقة → كارت أحمر فوق الرئيسية وشاشة المزامنة.
+   لو الموبايل مازامنش خالص من يوم → كارت أصفر إن الأرقام ممكن تكون قديمة. */
+const MOB_STALL_MIN = 120;
+function mobAgo(x) {
+  const t = typeof x === 'number' ? x : Date.parse(x); if (!t) return '';
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (m < 60) return m + ' دقيقة'; const h = Math.round(m / 60); if (h < 48) return h + ' ساعة'; return Math.round(h / 24) + ' يوم';
+}
+function mobStallHtml() {
+  const pend = MOB.outbox.filter(e => e.sentRev < e.rev);
+  const tOf = e => { const x = e.created || e.at; return typeof x === 'number' ? x : Date.parse(x) || 0; };
+  const oldest = pend.reduce((m, e) => { const t = tOf(e); return t && (!m || t < m) ? t : m; }, 0);
+  if (pend.length && oldest && (Date.now() - oldest) / 60000 >= MOB_STALL_MIN)
+    return `<div class="m2card" style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;padding:13px 15px;margin-bottom:12px;line-height:1.8">
+      <b>⚠ فيه ${pend.length} حركة ماوصلتش للاب من ${mobAgo(oldest)}</b><br>
+      <span style="font-size:13px">متسجلين هنا ومش ضايعين، بس اللاب مايعرفش عنهم لحد ما الموبايل يوصل لجوجل.${MOB.lastErr ? '<br>آخر مشكلة: ' + esc(MOB.lastErr) : ''}<br>جرّب واي فاي، أو اقفل الصفحة وافتحها تاني.</span>
+      <div style="margin-top:8px"><a class="btn sm" href="javascript:void 0" onclick="mobSync(true)">↻ زامن دلوقتي</a></div></div>`;
+  if (MOB.lastPull && (Date.now() - Date.parse(MOB.lastPull)) / 60000 >= 24 * 60)
+    return `<div class="m2card" style="background:#FFFBEB;border:1px solid #FDE68A;color:#78350F;padding:12px 15px;margin-bottom:12px;line-height:1.8">
+      <b>الموبايل مازامنش من ${mobAgo(MOB.lastPull)}</b> — الأرقام اللي قدامك ممكن تكون قديمة.
+      <div style="margin-top:6px"><a class="btn sm" href="javascript:void 0" onclick="mobSync(true)">↻ زامن دلوقتي</a></div></div>`;
+  return '';
+}
+/* ================= تحذير السعر (pricewatch) =================
+   وانت بتسجل بند عند مورد / مقاول: تحت خانة السعر بيظهر آخر سعر للصنف ده عند نفس الطرف،
+   ولو السعر الجديد أعلى بأكتر من PW_PCT٪ بيظهر بالأحمر. مجرد تنبيه — مابيمنعش الحفظ ومابيغيّرش حاجة. */
+const PW_PCT = 10;
+const PW_F = {
+  it: { d: 'iDesc', q: 'iQty', p: 'iPrice', a: 'iAmount', u: 'iUnit' },
+  qi: { d: 'qiDesc', q: 'qiQty', p: 'qiPrice', a: 'qiAmount', u: 'qiUnit' },
+  pu: { d: 'puDesc', q: 'puQty', p: 'puPrice', a: 'puAmount', u: 'puUnit' },
+  wk: { d: 'wkDesc', q: 'wkQty', p: 'wkPrice', a: 'wkAmount', u: 'wkUnit' }
+};
+function pwParty(pfx) {
+  if (pfx === 'it') { const c = window._itemCtx || {}; return c.pid ? findParty(c.pid) : null; }
+  if (pfx === 'qi') { const c = window._qiCtx || {}; return c.pid ? findParty(c.pid) : null; }
+  if (pfx === 'pu') { const v = sval('puSup'); return v && v !== '__new' ? findParty(v) : null; }
+  if (pfx === 'wk') { const v = sval('wkCon'); return v && v !== '__new' ? findParty(v) : null; }
+  return null;
+}
+/* آخر مرة الصنف ده اتسجل عند الطرف ده (كل حساباته) بسعر */
+function pwLast(p, desc, skipId) {
+  const k = acNorm(desc); if (!k) return null;
+  let best = null;
+  p.accounts.forEach(a => a.items.forEach(i => {
+    if (i.id === skipId || num(i.cumTo) || acNorm(i.desc) !== k) return;
+    const q = num(i.qty), pr = num(i.price) > 0 ? num(i.price) : (q > 0 ? num(i.amount) / q : 0);
+    if (!(pr > 0)) return;
+    if (!best || (i.date || '') >= (best.i.date || '')) best = { i, a, pr };
+  }));
+  return best;
+}
+function pwCheck(pfx) {
+  const f = PW_F[pfx], el = $('#' + f.p); if (!el) return;
+  let box = $('#' + pfx + 'PW');
+  if (!box) {
+    box = document.createElement('div'); box.id = pfx + 'PW'; box.className = 'pw-hint';
+    (el.closest('.f') || el.parentNode).appendChild(box);
+  }
+  const p = pwParty(pfx), desc = sval(f.d);
+  const L = p && desc ? pwLast(p, desc, pfx === 'it' ? (window._itemCtx || {}).iid : '') : null;
+  if (!L) { box.innerHTML = ''; box.className = 'pw-hint'; return; }
+  const q = num(sval(f.q)), price = num(sval(f.p)) || (q > 0 ? num(sval(f.a)) / q : 0);
+  const lu = (L.i.unit || '').trim(), u = (sval(f.u) || '').trim();
+  const last = `آخر مرة <b class="num">${fmt2(L.pr)}</b>${lu ? ' / ' + esc(lu) : ''}${L.i.date ? ' يوم ' + dsp(L.i.date) : ''}${p.accounts.length > 1 ? ' — ' + esc(L.a.name) : ''}`;
+  let cls = '', pre = '';
+  if (price > 0 && (!u || !lu || acNorm(u) === acNorm(lu))) {
+    const d = (price - L.pr) / L.pr * 100;
+    if (d > PW_PCT) { cls = 'up'; pre = '⚠ أعلى من آخر مرة بـ ' + Math.round(d) + '٪ · '; }
+    else if (d > 0.5) pre = 'أعلى بـ ' + Math.round(d) + '٪ · ';
+    else if (d < -0.5) { cls = 'down'; pre = 'أقل من آخر مرة بـ ' + Math.round(-d) + '٪ · '; }
+    else pre = 'نفس السعر · ';
+  }
+  box.className = 'pw-hint' + (cls ? ' ' + cls : '');
+  box.innerHTML = pre + last;
+}
+function pwPfxOf(id) {
+  for (const k in PW_F) { const f = PW_F[k]; if (id === f.d || id === f.q || id === f.p || id === f.a || id === f.u) return k; }
+  if (id === 'puSup') return 'pu';
+  if (id === 'wkCon') return 'wk';
+  return '';
+}
+document.addEventListener('input', e => { const k = e.target && e.target.id && pwPfxOf(e.target.id); if (k) try { pwCheck(k); } catch (x) { } });
+document.addEventListener('change', e => { const k = e.target && e.target.id && pwPfxOf(e.target.id); if (k) try { pwCheck(k); } catch (x) { } });
+/* أول ما النافذة تفتح (تعديل بند قديم مثلاً) */
+(function () {
+  const go = () => { const r = document.getElementById('modalRoot'); if (!r) return setTimeout(go, 300);
+    new MutationObserver(() => { for (const k in PW_F) if (document.getElementById(PW_F[k].p) && !document.getElementById(k + 'PW')) try { pwCheck(k); } catch (x) { } })
+      .observe(r, { childList: true, subtree: true }); };
+  go();
+})();
+
 function m2Home() {
   const c = grandTotals('contractor'), s = grandTotals('supplier');
   const month = todayISO().slice(0, 7);
@@ -13303,7 +13399,7 @@ function m2Home() {
   const moves = allMoves(m => !isCarry(m.p)).slice(0, 8);
   const pend = m2pendIds();
   const projs = m2projList().map(n => ({ n, s: projectStats(n) })).sort((a, b) => b.s.gross - a.s.gross);
-  return `
+  return `${mobStallHtml()}
   <div class="m2hero">
     <div class="l">إجمالي المستحق علينا</div>
     <div class="v">${m2m(c.rem + s.rem)}<span class="m2cur">ج.م</span></div>
@@ -13535,7 +13631,7 @@ function m2More() {
 function m2Sync() {
   const tm = s => s ? dsp(s.slice(0, 10)) + ' — ' + new Date(s).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '—';
   const pend = mobPendingCount(), ok = !MOB.lastErr && navigator.onLine;
-  return `<div class="m2hero"><div class="l">المزامنة مع اللاب</div>
+  return `${mobStallHtml()}<div class="m2hero"><div class="l">المزامنة مع اللاب</div>
     <div class="v sm">${MOB.busy ? 'بيزامن…' : pend ? pend + ' حركة مستنية' : ok ? 'كله واصل ✓' : 'مفيش اتصال'}</div>
     <div class="sub">السداد والبند بيتسجلوا هنا على طول، واللاب بيدخّلهم أول ما يتفتح</div>
     <a class="act" href="javascript:void 0" onclick="mobSync(true)">↻ زامن دلوقتي</a></div>
