@@ -797,6 +797,9 @@ table.mcards td:first-child{font-size:15.5px;color:var(--navy);padding-bottom:7p
 .pw-hint{font-size:12.5px;margin-top:5px;color:var(--mut);line-height:1.6}
 .pw-hint.up{color:var(--red);font-weight:700}
 .pw-hint.down{color:var(--emer)}
+.cus-wrap{border:1px solid #FCD34D;background:#FFFBEB;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.cus-hint{font-size:12.5px;line-height:1.9;color:#78350F}
+@media screen{html.dark .cus-wrap{background:#2A2210;border-color:#92400E}html.dark .cus-hint{color:#FCD34D}}
 </style>
 </head>
 <body>
@@ -1727,7 +1730,10 @@ function normalizeAcc(a) {
     id: p.id || uid(), date: p.date || '', amount: num(p.amount), method: p.method || '', note: p.note || '',
     kind: p.kind || 'pay', treasury: p.treasury || methodTreasury(p.method), recv: p.recv || '',
     floor: (p.floor || '').trim(),
-    cheque: p.cheque || '', photo: p.photo || '', link: p.link || ''
+    cheque: p.cheque || '', photo: p.photo || '', link: p.link || '',
+    /* ربط برنامج العهدة (من اللاب) — لازم يفضل مع السداد */
+    ...(p.cus && typeof p.cus === 'object' && p.cus.co ? { cus: p.cus } : {}),
+    ...(p.fromCus ? { fromCus: p.fromCus } : {})
   }));
   return a;
 }
@@ -13306,6 +13312,78 @@ function mobAgo(x) {
   const m = Math.max(0, Math.round((Date.now() - t) / 60000));
   if (m < 60) return m + ' دقيقة'; const h = Math.round(m / 60); if (h < 48) return h + ' ساعة'; return Math.round(h / 24) + ' يوم';
 }
+/* ================= «من العهدة» على الموبايل (cusm — ٧ ديسمبر) =================
+   اللاب بيبعت مع النسخة أرصدة العهد (cusPairs) — الموبايل بيعرضها في نافذة السداد،
+   والسداد بيروح للاب ومعاه «عهدة مين»، واللاب بيسجله في برنامج العهدة. */
+function mobCusPairs() {
+  try {
+    if (MOB._cusC && MOB._cusC.b === MOB.base) return MOB._cusC.v;
+    const i = (MOB.base || '').indexOf('"cusPairs":'); let v = [];
+    if (i > -1) { const m = JSON.parse(MOB.base); v = Array.isArray(m.cusPairs) ? m.cusPairs : []; }
+    MOB._cusC = { b: MOB.base, v }; return v;
+  } catch (e) { return []; }
+}
+const mobCusKey = c => c ? c.co + '|' + c.proj + '|' + c.person : '';
+function mobCusHint() {
+  const h = $('#yCusMH'), sel = $('#yCusM'); if (!h || !sel) return;
+  const x = mobCusPairs().find(z => mobCusKey(z) === sel.value); if (!x) { h.innerHTML = ''; return; }
+  const c = window._mobCusSelf, back = c && mobCusKey(c.cus) === sel.value ? num(c.amount) : 0;
+  const avail = Math.round((num(x.bal) + back) * 100) / 100, amt = mval('yAmount'), after = Math.round((avail - amt) * 100) / 100;
+  h.innerHTML = `💼 رصيد عهدة <b>${esc(x.personName)}</b> في <b>${esc(x.projName)}</b> (آخر مزامنة): <b class="num">${fmt2(avail)}</b>` + (amt ? ` — بعد السداد: <b class="num" style="color:${after < 0 ? 'var(--red)' : '#14532D'}">${fmt2(after)}</b>` : '') + (amt && after < -0.5 ? '<div style="color:var(--red);font-weight:700">⚠ الرصيد مش مكفّي</div>' : '');
+}
+function mobCusTre() { const w = $('#yCusMWrap'); if (w) w.style.display = sval('yTre') === 'عهدة' ? 'block' : 'none'; mobCusHint(); }
+const _mobCusOpenPay = openPay;
+openPay = function (pid, aid, yid) {
+  _mobCusOpenPay(pid, aid, yid);
+  const pairs = mobCusPairs(), tre = $('#yTre'); if (!tre) return;
+  const p = findParty(pid), a = findAcc(p, aid), y = yid && a ? a.payments.find(x => x.id === yid) : null;
+  if (y && y.fromCus) {
+    const n = document.createElement('div'); n.className = 'note'; n.innerHTML = '🧾 السداد ده اتسجل في برنامج العهدة — عدّله من هناك.';
+    const mb = $('#modalRoot .modal-b') || $('#mBody'); if (mb) mb.prepend(n);
+  }
+  if (!pairs.length && !(y && y.cus)) return;
+  tre.insertAdjacentHTML('beforeend', '<option value="عهدة">🎒 من العهدة</option>');
+  const cur = y && y.cus ? mobCusKey(y.cus) : '';
+  const pk = a ? projKey(canonProject(a.project || '')) : '';
+  const def = cur || ((pairs.filter(x => projKey(x.projName) === pk).sort((u, v) => v.bal - u.bal)[0]) || pairs.slice().sort((u, v) => v.bal - u.bal)[0] || {});
+  const defKey = typeof def === 'string' ? def : mobCusKey(def);
+  const opts = pairs.map(x => `<option value="${esc(mobCusKey(x))}" ${mobCusKey(x) === defKey ? 'selected' : ''}>${esc(x.projName + ' — ' + x.personName)} (${fmt(x.bal)})</option>`).join('') + (cur && !pairs.some(x => mobCusKey(x) === cur) ? `<option value="${esc(cur)}" selected>${esc((y.cus.projName || '') + ' — ' + (y.cus.personName || ''))}</option>` : '');
+  const grid = tre.closest('.grid3') || tre.closest('.grid2') || tre.parentNode;
+  grid.insertAdjacentHTML('afterend', `<div id="yCusMWrap" class="cus-wrap" style="display:none"><div class="f" style="margin-bottom:4px"><label>من عهدة مين</label><select id="yCusM" onchange="mobCusHint()">${opts}</select></div><div class="cus-hint" id="yCusMH"></div></div>`);
+  tre.addEventListener('change', mobCusTre);
+  window._mobCusSelf = y && y.cus ? { cus: y.cus, amount: y.amount } : null;
+  if (y && y.cus) { tre.value = 'عهدة'; mobCusTre(); }
+  const am = $('#yAmount'); if (am) am.addEventListener('input', mobCusHint);
+};
+const _mobCusSyncTre = syncTre;
+syncTre = function () { const s = $('#yTre'); if (s && s.value === 'عهدة') return; _mobCusSyncTre(); };
+/* «عهدة مين» بتتقري وقت الحفظ (قبل ما نافذة «ده ممكن يكون مكرر» تقفل الفورم) */
+const _mobCusSave = savePay;
+savePay = function (pid, aid, yid, print) {
+  window._mobCusNext = null;
+  if (sval('yTre') === 'عهدة') {
+    const k = sval('yCusM'), x = mobCusPairs().find(z => mobCusKey(z) === k);
+    const a = findAcc(findParty(pid), aid), y0 = yid && a ? a.payments.find(z => z.id === yid) : null;
+    const c = x ? { co: x.co, proj: x.proj, person: x.person, coName: x.coName, projName: x.projName, personName: x.personName } : (y0 && y0.cus && mobCusKey(y0.cus) === k ? y0.cus : null);
+    if (!c) return toast('اختار من عهدة مين', 'err');
+    if (sval('yKind') === 'sched') return toast('المؤجل / الشيك مايتدفعش من العهدة', 'err');
+    if (mval('yAmount') < 0) return toast('السداد من العهدة لازم يبقى بالموجب', 'err');
+    window._mobCusNext = c;
+  }
+  return _mobCusSave(pid, aid, yid, print);
+};
+const _mobCusCommit = commitPay;
+commitPay = function (ctx) {
+  try {
+    const d = ctx && ctx.data;
+    if (d) {
+      if (d.treasury === 'عهدة' && window._mobCusNext) { d.cus = window._mobCusNext; if (!d.date) d.date = todayISO(); }
+      else if (d.treasury !== 'عهدة') d.cus = undefined;
+    }
+  } catch (e) { }
+  window._mobCusNext = null;
+  return _mobCusCommit(ctx);
+};
 function mobStallHtml() {
   const pend = MOB.outbox.filter(e => e.sentRev < e.rev);
   const tOf = e => { const x = e.created || e.at; return typeof x === 'number' ? x : Date.parse(x) || 0; };
