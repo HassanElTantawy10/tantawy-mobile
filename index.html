@@ -800,6 +800,8 @@ table.mcards td:first-child{font-size:15.5px;color:var(--navy);padding-bottom:7p
 .cus-wrap{border:1px solid #FCD34D;background:#FFFBEB;border-radius:10px;padding:8px 12px;margin-bottom:10px}
 .cus-hint{font-size:12.5px;line-height:1.9;color:#78350F}
 @media screen{html.dark .cus-wrap{background:#2A2210;border-color:#92400E}html.dark .cus-hint{color:#FCD34D}}
+.im-hint{font-size:12px;color:#1E40AF;background:#EFF6FF;border-radius:6px;padding:3px 8px;margin-top:4px;line-height:1.7}
+@media screen{html.dark .im-hint{background:#172554;color:#BFDBFE}}
 </style>
 </head>
 <body>
@@ -13312,6 +13314,82 @@ function mobAgo(x) {
   const m = Math.max(0, Math.round((Date.now() - t) / 60000));
   if (m < 60) return m + ' دقيقة'; const h = Math.round(m / 60); if (h < 48) return h + ' ساعة'; return Math.round(h / 24) + ' يوم';
 }
+/* ================= ذاكرة الأصناف على الموبايل (itemmem — ١٠ ديسمبر) =================
+   زي اللاب: تكتب اسم صنف اتسجل قبل كده ← الوحدة والسعر (من نفس المورد بس) بيتملوا لوحدهم.
+   «آخر تعديل» جاي من اللاب (settings.itemMem) + البنود نفسها. */
+const imN = s => acNorm(String(s || '')).replace(/\s+/g, ' ').trim();
+const IM_F = {
+  it: { desc: 'iDesc', unit: 'iUnit', price: 'iPrice', party: () => (window._itemCtx || {}).pid, editing: () => !!(window._itemCtx || {}).iid },
+  qi: { desc: 'qiDesc', unit: 'qiUnit', price: 'qiPrice', party: () => (window._qiCtx || {}).pid },
+  pu: { desc: 'puDesc', unit: 'puUnit', price: 'puPrice', party: () => { const v = sval('puSup'); return v && v !== '__new' ? v : ''; } },
+  wk: { desc: 'wkDesc', unit: 'wkUnit', price: 'wkPrice', party: () => { const v = sval('wkCon'); return v && v !== '__new' ? v : ''; } }
+};
+const IM = { sig: '', g: new Map(), byP: new Map() };
+function imBuild() {
+  let n = 0; DB.parties.forEach(p => p.accounts.forEach(a => { n += a.items.length; }));
+  const sig = n + '|' + DB.parties.length;
+  if (IM.sig === sig) return;
+  const g = new Map(), byP = new Map();
+  const put = (m, k, r) => { const o = m.get(k); if (!o || (r.date || '') >= (o.date || '')) m.set(k, Object.assign({}, o || {}, r, { unit: r.unit || (o && o.unit) || '', price: r.price > 0 ? r.price : (o && o.price) || 0 })); };
+  DB.parties.forEach(p => p.accounts.forEach(a => {
+    if (a.refOnly) return;
+    a.items.forEach(i => {
+      const k = imN(i.desc); if (k.length < 2 || num(i.cumTo)) return;
+      const r = { unit: i.unit || '', price: num(i.price), date: i.date || '', pid: p.id };
+      put(g, k, r); let pm = byP.get(p.id); if (!pm) { pm = new Map(); byP.set(p.id, pm); } put(pm, k, r);
+    });
+  }));
+  IM.sig = sig; IM.g = g; IM.byP = byP;
+}
+function imLookup(pfx, desc) {
+  const F = IM_F[pfx]; if (!F || !DB) return null;
+  const k = imN(desc); if (k.length < 2) return null;
+  imBuild();
+  const pid = F.party(), own = pid && IM.byP.get(pid) ? IM.byP.get(pid).get(k) : null, any = IM.g.get(k) || null;
+  /* اللاب بيخزن بمفتاح stNorm — بندوّر بالاسم */
+  const M = (DB.settings && DB.settings.itemMem) || {}, findM = o => { if (!o) return null; for (const kk in o) if (imN(kk) === k || imN((o[kk] || {}).desc) === k) return o[kk]; return null; };
+  const sAny = findM(M.g), sOwn = pid && M.p ? findM(M.p[pid]) : null;
+  if (!own && !any && !sOwn && !sAny) return null;
+  const ts = r => r ? (r.at || (r.date ? Date.parse(r.date) : 0) || 0) : -1;
+  const best = (list, f) => { let b = null; list.forEach(r => { if (r && f(r) && (!b || ts(r) > ts(b))) b = r; }); return b; };
+  const u = best([sOwn, own, sAny, any], r => !!r.unit), pr = best([sOwn, own], r => r.price > 0), src = best([sOwn, own, sAny, any], () => true);
+  const fromOwn = !!(src && (src === sOwn || src === own));
+  return { own: fromOwn, unit: u ? u.unit : '', price: pr ? pr.price : 0, date: src && src.date || '', edited: !!(src && src.at), pid: fromOwn ? pid : (any ? any.pid : '') };
+}
+function imHint(pfx, html) {
+  const F = IM_F[pfx], d = F && $('#' + F.desc); if (!d) return;
+  let h = $('#' + pfx + 'ImH');
+  if (!h) { const box = d.closest('.f') || d.parentNode; h = document.createElement('div'); h.id = pfx + 'ImH'; h.className = 'im-hint'; box.appendChild(h); }
+  h.innerHTML = html; h.style.display = html ? 'block' : 'none';
+}
+function imApply(pfx) {
+  const F = IM_F[pfx]; if (!F) return;
+  const d = $('#' + F.desc); if (!d || (F.editing && F.editing())) return;
+  const m = imLookup(pfx, d.value);
+  if (!m) { imHint(pfx, ''); return; }
+  const done = [];
+  const fill = (id, val, label, shown) => {
+    const el = $('#' + id); if (!el || val === '' || val == null || el._imUser) return;
+    if (el.value === String(val)) { if (el._imAuto) done.push(label + ' ' + (shown || val)); return; }
+    el.value = val; el._imAuto = true; el.dispatchEvent(new Event('input', { bubbles: true })); done.push(label + ' ' + (shown || val));
+  };
+  fill(F.unit, m.unit, 'الوحدة');
+  if (m.price > 0) fill(F.price, fmtMoney(m.price), 'السعر', fmt2(m.price));
+  const who = m.own || !m.pid ? '' : (findParty(m.pid) || {}).name;
+  imHint(pfx, done.length ? `↺ ${m.edited ? 'من آخر تعديل' : 'من آخر مرة' + (m.date ? ' (' + dsp(m.date) + ')' : '')}${who ? ' — عند ' + esc(who) : ''}: ${done.map(esc).join(' · ')}` : '');
+}
+const IM_DESC = {}; Object.keys(IM_F).forEach(p => { IM_DESC[IM_F[p].desc] = p; });
+const IM_PARTY = { puSup: 'pu', wkCon: 'wk', qiAccSel: 'qi', puAccSel: 'pu', wkAcc: 'wk' };
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.id) return;
+  if (e.isTrusted) t._imUser = true;
+  if (IM_DESC[t.id]) imApply(IM_DESC[t.id]);
+}, true);
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.id) return;
+  if (IM_DESC[t.id]) imApply(IM_DESC[t.id]);
+  else if (IM_PARTY[t.id]) setTimeout(() => imApply(IM_PARTY[t.id]), 0);
+}, true);
 /* ================= «من العهدة» على الموبايل (cusm — ٧ ديسمبر) =================
    اللاب بيبعت مع النسخة أرصدة العهد (cusPairs) — الموبايل بيعرضها في نافذة السداد،
    والسداد بيروح للاب ومعاه «عهدة مين»، واللاب بيسجله في برنامج العهدة. */
