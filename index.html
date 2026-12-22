@@ -1735,7 +1735,9 @@ function normalizeAcc(a) {
     cheque: p.cheque || '', photo: p.photo || '', link: p.link || '',
     /* ربط برنامج العهدة (من اللاب) — لازم يفضل مع السداد */
     ...(p.cus && typeof p.cus === 'object' && p.cus.co ? { cus: p.cus } : {}),
-    ...(p.fromCus ? { fromCus: p.fromCus } : {})
+    ...(p.fromCus ? { fromCus: p.fromCus } : {}),
+    /* من اللاب: مين دفع من جيبه / جزء من سداد مقسّم */
+    ...(p.payer ? { payer: p.payer } : {}), ...(p.split ? { split: p.split } : {})
   }));
   return a;
 }
@@ -2176,12 +2178,14 @@ function treasuryFlow() {
   /* الصادر: سدادات المقاولين والموردين (اللي فعلاً خرجت — مش المؤجل) */
   DB.parties.forEach(p => p.accounts.forEach(a => {
     if (a.refOnly) return;
-    a.payments.forEach(y => { if (y.kind === 'sched' || (y.cus && y.cus.co && y.cus.proj && y.cus.person)) return; ensure(y.treasury || methodTreasury(y.method)).out += num(y.amount); });
+    a.payments.forEach(y => { if (y.kind === 'sched' || (y.cus && y.cus.co && y.cus.proj && y.cus.person) || y.payer) return; ensure(y.treasury || methodTreasury(y.method)).out += num(y.amount); });
   }));
   /* الصادر: المصروفات المباشرة (اللي مش من عهدة) + تمويل العُهد */
-  (DB.expenses || []).forEach(x => { if (x.custodyId) return; ensure(x.treasury || methodTreasury(x.method)).out += num(x.amount); });
+  (DB.expenses || []).forEach(x => { if (x.custodyId || x.payer) return; ensure(x.treasury || methodTreasury(x.method)).out += num(x.amount); });
   (DB.custody || []).forEach(c => c.funds.forEach(fn => ensure(fn.treasury || methodTreasury(fn.method)).out += num(fn.amount)));
   (DB.custody || []).forEach(c => c.returns.forEach(r => ensure('نقدية').in += num(r.amount)));   // الراجع من العهدة يرجع نقدي
+  /* الشركة ردّت لحد دفع من جيبه */
+  ((DB.settings && DB.settings.payers && DB.settings.payers.back) || []).forEach(b => ensure(b.treasury || methodTreasury(b.method)).out += num(b.amount));
   /* الصادر: سداد العمالة */
   (DB.labor || []).forEach(w => w.payments.forEach(y => ensure(y.treasury || methodTreasury(y.method)).out += num(y.amount)));
   Object.keys(f).forEach(t => f[t].balance = f[t].opening + f[t].in - f[t].out);
@@ -2213,7 +2217,7 @@ function normalizeExpense(x) {
     id: x.id || uid(), date: x.date || '', cat: x.cat || 'متنوع', desc: x.desc || '',
     amount: num(x.amount), project: x.project || '', method: x.method || '',
     treasury: x.treasury || methodTreasury(x.method), custodyId: x.custodyId || '',
-    note: x.note || '', photo: x.photo || ''
+    note: x.note || '', photo: x.photo || '', ...(x.payer ? { payer: x.payer } : {})
   };
 }
 function normalizeWorker(w) {
@@ -12682,7 +12686,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-22-m2b';
+const MOB_VER = '2026-12-22-m3';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
