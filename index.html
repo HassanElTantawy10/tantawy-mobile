@@ -2176,7 +2176,7 @@ function treasuryFlow() {
   /* الصادر: سدادات المقاولين والموردين (اللي فعلاً خرجت — مش المؤجل) */
   DB.parties.forEach(p => p.accounts.forEach(a => {
     if (a.refOnly) return;
-    a.payments.forEach(y => { if (y.kind === 'sched') return; ensure(y.treasury || methodTreasury(y.method)).out += num(y.amount); });
+    a.payments.forEach(y => { if (y.kind === 'sched' || (y.cus && y.cus.co && y.cus.proj && y.cus.person)) return; ensure(y.treasury || methodTreasury(y.method)).out += num(y.amount); });
   }));
   /* الصادر: المصروفات المباشرة (اللي مش من عهدة) + تمويل العُهد */
   (DB.expenses || []).forEach(x => { if (x.custodyId) return; ensure(x.treasury || methodTreasury(x.method)).out += num(x.amount); });
@@ -12682,7 +12682,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-11-16-m2';
+const MOB_VER = '2026-12-22-m2b';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -13462,6 +13462,12 @@ commitPay = function (ctx) {
   window._mobCusNext = null;
   return _mobCusCommit(ctx);
 };
+/* سطر على الرئيسية: الأرقام دي من نسخة اللاب بتاعة إمتى */
+function mobVerHtml() {
+  if (!MOB.baseAt) return '';
+  const old = (Date.now() - Date.parse(MOB.baseAt)) / 3600000 >= 12, d = new Date(MOB.baseAt);
+  return `<div onclick="go('sync')" style="text-align:center;font-size:12.5px;margin:0 0 10px;color:${old ? '#B45309' : 'var(--mut)'}">💻 آخر نسخة وصلت من اللاب: <b>${dsp(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))} — ${d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}</b>${old ? '<br>لو سجّلت حاجة على اللاب بعدها، افتح برنامج اللاب والنت شغال' : ''}</div>`;
+}
 function mobStallHtml() {
   const pend = MOB.outbox.filter(e => e.sentRev < e.rev);
   const tOf = e => { const x = e.created || e.at; return typeof x === 'number' ? x : Date.parse(x) || 0; };
@@ -13555,7 +13561,7 @@ function m2Home() {
   const moves = allMoves(m => !isCarry(m.p)).slice(0, 8);
   const pend = m2pendIds();
   const projs = m2projList().map(n => ({ n, s: projectStats(n) })).sort((a, b) => b.s.gross - a.s.gross);
-  return `${mobStallHtml()}
+  return `${mobStallHtml()}${mobVerHtml()}
   <div class="m2hero">
     <div class="l">إجمالي المستحق علينا</div>
     <div class="v">${m2m(c.rem + s.rem)}<span class="m2cur">ج.م</span></div>
