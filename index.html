@@ -710,6 +710,19 @@ body{font-family:'Tajawal',system-ui,-apple-system,'SF Arabic','Segoe UI',Roboto
 .m2bar.done i{background:linear-gradient(90deg,#059669,#34D399)}
 .m2bar.over i{background:linear-gradient(90deg,#DC2626,#F87171)}
 
+/* أسعار مواد البناء (الدليل جاي من اللاب) */
+.m2quick.q4{grid-template-columns:repeat(4,1fr);gap:8px}.m2quick.q4 button{font-size:12.5px}
+.ctm-p{color:#047857}.ctm-lo{color:#047857}
+.ctb{border:1px solid var(--gold);background:#FFFDF5;border-radius:14px;padding:11px 12px;margin-bottom:14px}
+.ctb-h b{font-size:14px}.ctb-h select{width:100%;margin-top:7px}
+.ctb-c{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.ctb-c::-webkit-scrollbar{display:none}
+.ctb-c button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:6px 13px;font:inherit;font-size:12.5px;white-space:nowrap}
+.ctb-c button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.ctb-l{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;max-height:204px;overflow:auto;-webkit-overflow-scrolling:touch}
+.ctb-i{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;min-width:0;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:6px 8px;font:inherit;font-size:13px;text-align:center}
+.ctb-i span{font-size:12px;color:#047857;font-weight:700}.ctb-i.np span{color:var(--mut);font-weight:400}
+.ctb-i.own{border-color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}.ctb-i:active{background:var(--gold-soft)}
+
 /* البحث والفلاتر */
 .m2search{position:sticky;top:calc(var(--barh) + var(--safeT));z-index:20;background:var(--bg);margin:-14px -14px 0;padding:12px 14px 8px}
 .m2search .in{position:relative}
@@ -11230,7 +11243,7 @@ function byeScreen(msg) {
 /* ================= تقرير تليجرام =================
    البرنامج بيبعت من على الجهاز مباشرة. لو مفيش نت، التقرير بيتحفظ في طابور
    وبيروح أول ما النت يرجع — ومكتوب عليه إنه تقرير يوم كذا. */
-const TG_DEF_TOKEN = '8261063399:AAGHK0Tb-O6bFEL9I641kY_eTU-qUXJm0rU';
+const TG_DEF_TOKEN = '';
 /* التاريخ بتوقيت الجهاز (todayISO بتوقيت جرينتش — عندنا اليوم كان بيبدأ 3 الفجر) */
 function tgDay(n) { return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
 function tgToday() { return tgDay(new Date()); }
@@ -12686,7 +12699,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-22-m3';
+const MOB_VER = '2026-12-24-m5';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -13575,10 +13588,11 @@ function m2Home() {
       <div><span>اتدفع الشهر ده</span><b>${m2m(paidM)}</b></div>
     </div>
   </div>
-  <div class="m2quick">
+  <div class="m2quick q4">
     <button onclick="m2PickPay()"><span class="ic g">💸</span>سداد</button>
     <button onclick="openWork()"><span class="ic y">🧱</span>بند مقاول</button>
     <button onclick="openPurchase()"><span class="ic b">🛒</span>مشترى</button>
+    <button onclick="go('catalog')"><span class="ic y">🏷</span>الأسعار</button>
   </div>
 
   ${al.length ? `<div class="m2h"><b>تنبيهات <span class="m2tag ${al.some(a => a.lvl === 'red') ? 'red' : 'amber'}">${al.length}</span></b>
@@ -13780,7 +13794,8 @@ function m2More() {
   <div class="m2h"><b>المشاريع والأسعار</b></div>
   <div class="m2card">
     ${row('⚖', 's', 'مقارنة المشاريع', '', "go('compare')")}
-    ${row('🏷', 'y', 'أسعار المواد', '', "go('prices')")}
+    ${row('🧱', 'y', 'أسعار مواد البناء', 'كل قسم بأصنافه وسعر كل مورد', "go('catalog')")}
+    ${row('🏷', 'y', 'أسعار المواد', 'تطور السعر والكميات من الحسابات', "go('prices')")}
     ${row('📐', 'b', 'أسعار الوحدة', '', "go('rates')")}
   </div>
   <div class="m2h"><b>الموبايل</b></div>
@@ -13876,6 +13891,134 @@ VIEWS.projects = () => m2Projects();
 VIEWS.m2proj = () => m2Proj();
 VIEWS.more = () => m2More();
 VIEWS.sync = () => m2Sync();
+
+/* ================= أسعار مواد البناء على الموبايل (mct — ٢٤ ديسمبر) =================
+   الدليل نفسه بيتعدّل من اللاب وبييجي مع النسخة (settings.catalog) — هنا عرض واختيار بس.
+   السعر التلقائي بيمشي مع آخر توريد متسجل (حتى لو لسه متسجل من الموبايل). للموردين بس — المقاول مالوش دعوة بالمواد الخام. */
+const ctNorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+const CT_CON = [/خرسان|دكه|لاندسكيب|سقف|بامب/, 'con', 'خرسانة جاهزة', /^م3$/, d => /بامب/.test(d) ? ['يومية بامب', 'البامب والإضافات', 'يومية'] : /عاديه/.test(d) ? ['خرسانة عادية'] : /عمد/.test(d) ? ['خرسانة اعمدة'] : /سقف/.test(d) ? ['خرسانة سقف'] : /لبش/.test(d) ? ['خرسانة لبشة مسلحة'] : /لاندسكيب/.test(d) ? ['خرسانة لاندسكيب'] : /دكه/.test(d) ? ['خرسانة دكة'] : /حائط|حيط/.test(d) ? ['خرسانة حوائط'] : null];
+function ctCanon(desc, u) { const k = ctNorm(desc); return CT_CON[3].test(acNorm(u)) && CT_CON[0].test(k) ? CT_CON[4](k) : null; }
+const CT0 = { secs: [], items: [], sup: {} };
+function ct() { const c = DB && DB.settings && DB.settings.catalog; return c && Array.isArray(c.secs) && Array.isArray(c.items) ? c : CT0; }
+const ctOn = () => ct().secs.length > 0;
+const ctSec = id => ct().secs.find(s => s.id === id);
+const ctIt = id => ct().items.find(i => i.id === id);
+const ctSameU = (a, b) => !a || !b || acNorm(a) === acNorm(b);
+function ctSecsOf(p) { return p && p.type === 'supplier' ? ((ct().sup || {})[p.id] || []).filter(id => ctSec(id)) : []; }
+/* آخر سعر لكل صنف من الموردين: Map(الاسم ← {pr, date, who, u, by}) */
+function ctBuys() {
+  const m = new Map(), put = (k, p, x) => { let o = m.get(k); if (!o) m.set(k, o = { date: '', by: {} }); const y = o.by[p.id]; if (!y || x.date >= y.date) o.by[p.id] = x; if (!o.pr || x.date >= o.date) Object.assign(o, x); };
+  DB.parties.forEach(p => { if (isCarry(p) || p.type !== 'supplier') return; p.accounts.forEach(a => { if (!a.refOnly) a.items.forEach(i => {
+    if (num(i.cumTo) || i.ret || num(i.qty) < 0 || num(i.amount) < 0) return;                 // المرتجع مش سعر
+    const k = ctNorm(i.desc), q = num(i.qty), pr = num(i.price) || (q > 0 ? num(i.amount) / q : 0); if (!k || !(pr > 0)) return;
+    const x = { pr: Math.round(pr * 100) / 100, date: i.date || '', who: p.name, u: i.unit || '', d: i.desc }, cn = ctCanon(i.desc, i.unit); put(k, p, x); if (cn && ctNorm(cn[0]) !== k) put(ctNorm(cn[0]), p, x); }); }); });
+  return m;
+}
+const ctPx = (i, B) => { const b = i.auto && B.get(ctNorm(i.n)); return b && b.pr > 1 ? b.pr : num(i.p); };
+const ctDay = x => x ? tgDayM(new Date(x)) : '';
+const tgDayM = d => isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+/* ---------- الشاشة ---------- */
+const CTM = { s: '', c: '', q: '', all: false };
+function ctmRow(i, B, sub) {
+  const px = ctPx(i, B), b = B.get(ctNorm(i.n)), n = b ? Object.keys(b.by).length : 0;
+  const s = [sub, b && ctSameU(b.u, i.u) ? (n > 1 ? n + ' موردين' : b.who) : '', b && i.auto && b.date ? dsp(b.date) : i.at && px > 0 ? dsp(ctDay(i.at)) : ''].filter(Boolean).join(' · ');
+  return `<a class="m2row" href="javascript:void 0" onclick="ctmOpen('${i.id}')"><span class="tx"><div class="t wrap">${esc(i.n)}</div>${s ? `<div class="s wrap">${esc(s)}</div>` : ''}</span>
+    <span class="am"><b class="${px > 0 ? 'ctm-p' : ''}">${px > 0 ? `<span class="m2num">${fmt2(px)}</span>` : '—'}</b><small>${px > 0 ? (i.u ? 'لكل ' + esc(i.u) : '') : 'من غير سعر'}</small></span></a>`;
+}
+function ctmBody() {
+  const C = ct(), B = ctBuys(), q = ctNorm(CTM.q), tk = q.split(' ').filter(Boolean), sec = ctSec(CTM.s);
+  let L = C.items; 
+  if (tk.length) L = L.filter(i => { const s = ctSec(i.s), h = ctNorm(i.n + ' ' + i.c + ' ' + (s ? s.n : '')); return tk.every(t => h.indexOf(t) > -1); });
+  else if (sec) L = L.filter(i => i.s === sec.id && (!CTM.c || i.c === CTM.c));
+  const pr = L.filter(i => ctPx(i, B) > 0), no = L.length - pr.length, show = CTM.all ? L : pr;
+  const grp = [];
+  C.secs.forEach(s => { const X = show.filter(i => i.s === s.id); if (!X.length) return; const cats = [...new Set(s.cats.concat(X.map(i => i.c)))];
+    if (sec && !tk.length) cats.forEach(c => { const Y = X.filter(i => i.c === c); if (Y.length) grp.push([esc(c), Y, '']); }); else grp.push([s.i + ' ' + esc(s.n), X, 1]); });
+  return `<div class="m2sum"><span>${show.length} صنف${tk.length ? ' طالعين في البحث' : ''}</span>${no ? `<a href="javascript:void 0" style="color:var(--navy);font-weight:700;text-decoration:none" onclick="CTM.all=!CTM.all;ctmDraw()">${CTM.all ? 'اللي ليها سعر بس' : 'ورّيني اللي من غير سعر (' + no + ')'}</a>` : ''}</div>
+    ${grp.map(([t, X, sub]) => `<div class="m2h" style="margin-top:12px"><b>${t} <span class="m2tag">${X.length}</span></b></div><div class="m2card">${X.map(i => ctmRow(i, B, sub ? i.c : '')).join('')}</div>`).join('')
+      || `<div class="m2empty"><div class="big">${tk.length ? '🔍' : '🏷'}</div>${tk.length ? 'مفيش صنف بالاسم ده' : 'مفيش أصناف متسعّرة هنا لسه'}</div>`}`;
+}
+function ctmDraw() { const e = document.getElementById('ctmList'); if (e) e.innerHTML = ctmBody(); }
+function viewCtm() {
+  if (!ctOn()) return `<div class="m2empty"><div class="big">🏷</div><b>الأسعار لسه ماوصلتش من اللاب</b><br>اقفل برنامج الحسابات على اللاب وافتحه تاني والنت شغال، وبعدها دوس «زامن».
+    <div style="margin-top:14px"><button class="m2btn navy full" onclick="mobSync(true)">↻ زامن دلوقتي</button></div></div>`;
+  const C = ct(), B = ctBuys(), n = s => C.items.filter(i => i.s === s && ctPx(i, B) > 0).length, sec = ctSec(CTM.s);
+  const S = C.secs.map(s => [s, n(s.id)]).sort((a, b) => (b[1] > 0) - (a[1] > 0));
+  return `<div class="m2search"><div class="in">${M2I.search}<input type="search" enterkeyhint="search" autocomplete="off" placeholder="دوّر على صنف…" value="${esc(CTM.q)}" oninput="CTM.q=this.value;ctmDraw()"></div>
+    <div class="m2chips" id="ctmSecs"><button class="${sec ? '' : 'on'}" onclick="CTM.s='';CTM.c='';CTM.q='';render()">الكل</button>${S.map(([s, k]) => `<button class="${sec === s ? 'on' : ''}" ${sec === s ? '' : k ? '' : 'style="opacity:.55"'} onclick="CTM.s='${m2q(s.id)}';CTM.c='';CTM.q='';render()">${s.i} ${esc(s.n)}${k ? ' (' + k + ')' : ''}</button>`).join('')}</div>
+    ${sec && sec.cats.length > 1 ? `<div class="m2chips" style="padding-top:5px"><button class="${CTM.c ? '' : 'on'}" onclick="CTM.c='';render()">كل الفئات</button>${sec.cats.map(c => `<button class="${CTM.c === c ? 'on' : ''}" onclick="CTM.c='${m2q(c)}';render()">${esc(c)}</button>`).join('')}</div>` : ''}</div>
+    <div id="ctmList">${ctmBody()}</div>
+    <div style="text-align:center;color:var(--mut);font-size:12.5px;margin:4px 0 10px">تعديل الأسعار والأقسام من اللاب</div>`;
+}
+/* الصنف: سعر كل مورد — الأرخص بالأخضر */
+function ctmOpen(id) {
+  const i = ctIt(id); if (!i) return; const B = ctBuys(), px = ctPx(i, B), b = B.get(ctNorm(i.n)), s = ctSec(i.s);
+  const L = b ? Object.values(b.by).sort((x, y) => (y.date || '').localeCompare(x.date || '')) : [], U = L.filter(x => ctSameU(x.u, L[0].u)), mn = U.length > 1 && U.some(x => x.pr !== U[0].pr) ? Math.min(...U.map(x => x.pr)) : 0;
+  m2Sheet(esc(i.n), `<div class="m2card">
+      <div class="m2info"><span>السعر</span><b class="ctm-p">${px > 0 ? fmt2(px) + (i.u ? ' / ' + esc(i.u) : '') : 'من غير سعر'}</b></div>
+      <div class="m2info"><span>القسم</span><b>${s ? s.i + ' ' + esc(s.n) : ''} / ${esc(i.c)}</b></div>
+      ${px > 0 ? `<div class="m2info"><span>السعر جاي منين</span><b>${i.auto ? 'آخر توريد' : 'مكتوب بالإيد على اللاب'}${!i.auto && i.at ? ' — ' + dsp(ctDay(i.at)) : ''}</b></div>` : ''}
+      ${num(i.q) > 0 ? `<div class="m2info"><span>الكمية المعتادة</span><b>${fmt2(i.q)}</b></div>` : ''}${i.note ? `<div class="m2info"><span>ملاحظة</span><b>${esc(i.note)}</b></div>` : ''}</div>
+    <div class="m2h"><b>أسعار الموردين</b></div><div class="m2card">${L.map(x => `<div class="m2info"><span>${esc(x.who)}<br><small>${x.date ? dsp(x.date) : 'من غير تاريخ'}${ctNorm(x.d) !== ctNorm(i.n) ? ' · ' + esc(x.d) : ''}</small></span><b class="${mn && x.pr === mn && U.indexOf(x) > -1 ? 'ctm-lo' : ''}">${fmt2(x.pr)}${x.u ? ' / ' + esc(x.u) : ''}${mn && x.pr === mn && U.indexOf(x) > -1 ? '<br><small>✓ الأرخص</small>' : ''}</b></div>`).join('') || '<div class="m2empty">لسه ماتشتراش من أي مورد</div>'}</div>`);
+}
+
+/* ---------- وانت بتسجّل عند مورد: صندوق أصنافه بأسعارها ---------- */
+const CTB = {};
+function ctBox(pfx) { setTimeout(() => ctBoxFill(pfx, true), 0); return `<div class="ctb" id="${pfx}CT" style="display:none"></div>`; }
+function ctOwn(i, p) { const o = p && pwLast(p, i.n, ''); return o ? { pr: (i.auto || !(i.p > 0)) && ctSameU(o.i.unit, i.u) ? Math.round(o.pr * 100) / 100 : 0 } : null; }
+function ctBoxFill(pfx, reset) {
+  const b = $('#' + pfx + 'CT'); if (!b) return; if (!ctOn()) { b.style.display = 'none'; return; }
+  const p = pwParty(pfx), S = ctSecsOf(p), st = CTB[pfx] = reset || !CTB[pfx] || CTB[pfx].pid !== (p ? p.id : '') ? { pid: p ? p.id : '', s: S.length > 1 ? '*' : S[0] || '', c: '' } : CTB[pfx];
+  const C = ct(), B = ctBuys(), sec = ctSec(st.s), o = s => `<option value="${esc(s.id)}" ${s.id === st.s ? 'selected' : ''}>${s.i} ${esc(s.n)}</option>`, d = $('#' + PW_F[pfx].d);
+  const mine = C.secs.filter(s => S.indexOf(s.id) > -1), oth = C.secs.filter(s => S.indexOf(s.id) < 0), all = st.s === '*' && S.length;
+  let L = all ? C.items.filter(i => S.indexOf(i.s) > -1) : sec ? C.items.filter(i => i.s === st.s && (!st.c || i.c === st.c)) : [];
+  const tk = d && d._ctTyped ? ctNorm(d.value).split(' ').filter(Boolean) : [], F = tk.length ? L.filter(i => { const n = ctNorm(i.n); return tk.every(t => n.indexOf(t) > -1); }) : L;
+  if (F.length) L = F;
+  let R = L.map(i => { const w = ctOwn(i, p); return { i, w, px: w && w.pr || ctPx(i, B) }; }); if (R.some(x => x.px > 0)) R = R.filter(x => x.px > 0);
+  R.sort((x, y) => !!y.w - !!x.w);
+  b.style.display = 'block';
+  b.innerHTML = `<div class="ctb-h"><b>🧱 من أسعار المواد</b><select onchange="CTB['${pfx}'].s=this.value;CTB['${pfx}'].c='';ctBoxFill('${pfx}')"><option value="">— اختار القسم —</option>${mine.length ? `<optgroup label="أقسام ${esc(p.name)}">${S.length > 1 ? `<option value="*" ${all ? 'selected' : ''}>كل أقسامه</option>` : ''}${mine.map(o).join('')}</optgroup><optgroup label="باقي الأقسام">${oth.map(o).join('')}</optgroup>` : oth.map(o).join('')}</select>
+      ${sec && sec.cats.length > 1 ? `<div class="ctb-c"><button type="button" class="${st.c ? '' : 'on'}" onclick="CTB['${pfx}'].c='';ctBoxFill('${pfx}')">الكل</button>${sec.cats.map(c => `<button type="button" class="${st.c === c ? 'on' : ''}" onclick="CTB['${pfx}'].c='${m2q(c)}';ctBoxFill('${pfx}')">${esc(c)}</button>`).join('')}</div>` : ''}</div>
+    ${sec || all ? `<div class="ctb-l">${R.slice(0, 80).map(({ i, w, px }) => `<button type="button" class="ctb-i${px > 0 ? '' : ' np'}${w ? ' own' : ''}" onclick="ctPick('${pfx}','${i.id}')"><b>${esc(i.n)}</b><span>${px > 0 ? fmt2(px) : 'من غير سعر'}${i.u ? ' / ' + esc(i.u) : ''}</span></button>`).join('') || '<span class="hint-k">مفيش أصناف في الفئة دي لسه</span>'}</div>` : ''}`;
+}
+function ctPick(pfx, id) {
+  const i = ctIt(id), f = PW_F[pfx]; if (!i) return; const w = ctOwn(i, pwParty(pfx)), px = w && w.pr || ctPx(i, ctBuys());
+  const set = (el, v) => { const e = $('#' + el); if (!e) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+  ['u', 'p', 'a'].forEach(k => { const e = $('#' + f[k]); if (e) { e._imUser = false; if (k !== 'u') e.value = ''; } });
+  const d = $('#' + f.d); d._ctTyped = false; set(f.d, i.n);
+  if (i.u) { set(f.u, i.u); $('#' + f.u)._imUser = true; }
+  if (px > 0) { set(f.p, fmtMoney(px)); $('#' + f.p)._imUser = true; }
+  const qe = $('#' + f.q); if (i.q > 0) { set(f.q, fmtMoney(i.q)); qe._ctQ = qe.value; } else if (qe && qe._ctQ && qe.value === qe._ctQ) { set(f.q, '1'); qe._ctQ = ''; }
+  try { ({ it: () => calcItem(), qi: () => qiCalc(), pu: () => puCalc() })[pfx](); } catch (e) { }
+  if (i.note && pfx !== 'pu') { const l = $(pfx === 'it' ? '#iLoc' : '#qiLoc'); if (l && !l.value) l.value = i.note; }
+  try { pwCheck(pfx); } catch (e) { }
+  const q = $('#' + (px > 0 ? f.q : f.p)); if (q) { q.focus(); try { q.select(); } catch (e) { } }
+}
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.id || !e.isTrusted) return; const k = Object.keys(PW_F).find(x => PW_F[x].d === t.id); if (k && $('#' + k + 'CT')) { t._ctTyped = !!t.value; ctBoxFill(k); } });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'puSup') setTimeout(() => ctBoxFill('pu', true), 0); });
+function ctBoxPut(pfx) { const d = $('#' + PW_F[pfx].d), g = d && (d.closest('.grid2') || d.closest('.f')); if (g && !$('#' + pfx + 'CT')) g.insertAdjacentHTML('beforebegin', ctBox(pfx)); }
+const _ctOpenItem = openItem;
+openItem = function (pid, aid, iid) { const r = _ctOpenItem.apply(this, arguments), p = findParty(pid); if (!iid && p && p.type === 'supplier') ctBoxPut('it'); return r; };
+const _ctOpenQuick = openQuickItem;
+openQuickItem = function (pid) { const r = _ctOpenQuick.apply(this, arguments), p = findParty(pid); if (p && p.type === 'supplier') ctBoxPut('qi'); return r; };
+const _ctOpenPur = openPurchase;
+openPurchase = function () { const r = _ctOpenPur.apply(this, arguments); ctBoxPut('pu'); return r; };
+/* كتبت اسم صنف من الدليل عند مورد ← وحدته وسعره (لو المورد نفسه مالوش سعر أحدث) */
+const _ctLookup = imLookup;
+imLookup = function (pfx, desc) {
+  const m = _ctLookup.apply(this, arguments), F = IM_F[pfx], pp = F && DB && ctOn() ? findParty(F.party()) : null; if (!pp || pp.type !== 'supplier') return m;
+  const k = ctNorm(desc), X = k ? ct().items.filter(i => ctNorm(i.n) === k) : [], S = ctSecsOf(pp), c = X.find(i => S.indexOf(i.s) > -1) || X[0]; if (!c) return m;
+  const px = ctPx(c, ctBuys()); if (!(px > 0) && !c.u) return m;
+  if (!m) return { own: true, unit: c.u, price: px, date: '', edited: false, pid: '', cat: 1 };
+  if (px > 0 && (!(m.price > 0) || (!c.auto && (!m.date || (c.at || '').slice(0, 10) >= m.date)))) return Object.assign({}, m, { price: px, unit: c.u || m.unit, cat: 1 });
+  return m;
+};
+const _ctHint = imHint;
+imHint = function (pfx, html) { const F = IM_F[pfx], m = html && F ? imLookup(pfx, sval(F.desc)) : null; return _ctHint(pfx, m && m.cat ? html.replace(/^↺ [^:]*:/, '🧱 من أسعار المواد:') : html); };
+
+NAVS.push({ k: 'catalog', t: 'أسعار مواد البناء', i: '🧱' });
+VIEWS.catalog = () => viewCtm();
 
 const M2_TABS = [
   { k: 'dash', t: 'الرئيسية', i: M2I.home }, { k: 'contractor', t: 'المقاولين', i: M2I.con },
