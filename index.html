@@ -771,6 +771,36 @@ body{font-family:'Tajawal',system-ui,-apple-system,'SF Arabic','Segoe UI',Roboto
 .ctb-i span{font-size:12px;color:#047857;font-weight:700}.ctb-i.np span{color:var(--mut);font-weight:400}
 .ctb-i.own{border-color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}.ctb-i:active{background:var(--gold-soft)}
 
+/* ===== جداول المراحل والشقق + دفتر الساعات ===== */
+.wb-bar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.wb-seg{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}.wb-seg::-webkit-scrollbar{display:none}
+.wb-seg button{border:0;background:transparent;color:var(--ink);border-radius:8px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.wb-seg button.on{background:var(--navy);color:#fff}
+.wb-w{overflow:auto;max-height:74vh}
+table.wb-t{border-collapse:separate;border-spacing:0;width:auto;min-width:100%}
+table.wb-t th,table.wb-t td{text-align:center !important;vertical-align:middle;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);padding:6px 9px}
+table.wb-t thead th{position:static;white-space:normal;line-height:1.35}table.wb-t .wb-p{font-size:12px;border-bottom:1px solid rgba(255,255,255,.2)}
+table.wb-t .wb-c{min-width:92px;max-width:150px;border-bottom:2.5px solid var(--gold)}.wb-c b{display:block;font-size:12.5px}.wb-c small{font-weight:600;font-size:11px;opacity:.8}
+table.wb-t .wb-r{position:sticky;inset-inline-start:0;z-index:2;background:#EEF2F7;color:var(--navy);font-weight:800;white-space:nowrap;border-inline-start:0;font-size:13.5px;min-width:74px}table.wb-t thead .wb-r{background:var(--navy);color:#fff;z-index:3}
+.wb-x{cursor:pointer;height:46px;background:#fff}.wb-x b{display:block;font-size:15px;line-height:1.1}.wb-x small{font-size:10.5px;color:inherit;opacity:.75}.wb-x i{font-style:normal;color:#CBD5E1;font-size:17px}.wb-x:hover{background:var(--gold-soft)}
+.wb-x.ok{background:#DDF5E8;color:#047857}.wb-x.ok:hover{background:#C6EDD8}.wb-x.na{background:#F1F5F9;color:#94A3B8}
+tr.wb-sep>*{border-top:2.5px solid #94A3B8}table.wb-t tfoot td,table.wb-t tfoot th{background:var(--gold-soft) !important;color:#3F2E00;font-weight:800}
+.wb-ch{display:flex;gap:7px;flex-wrap:wrap}.wb-ch button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-width:52px}.wb-ch button.on{background:#047857;border-color:#047857;color:#fff}
+.wb-sum{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:#EAF8F0;border:1px solid #BBE5CC;color:#065F46;border-radius:11px;padding:10px 14px;font-size:13.5px;margin-top:6px}.wb-sum b{font-size:15px}
+.wb-i{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-bottom:8px}.wb-i small{display:block;color:var(--mut);font-size:12.5px;line-height:1.7}
+.wb-gen{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:13px;margin-top:8px}.wb-gen input{width:58px;text-align:center;padding:6px}.wb-l{display:block;font-weight:700;font-size:13px;margin:4px 0 7px}
+table.wb-e td{padding:4px}table.wb-e input,table.wb-e select{padding:7px 9px;min-width:80px}table.wb-e td:nth-child(5) input,table.wb-e td:nth-child(4) input{width:84px;min-width:0}.wb-b{white-space:nowrap}.wb-b .btn{padding:4px 7px}
+#printArea table.wb-t{width:100%;font-size:11px}#printArea table.wb-t th,#printArea table.wb-t td{padding:4px 5px}#printArea .wb-x{height:auto}#printArea .wb-x.ok,#printArea table.wb-t .wb-r,#printArea table.wb-t tfoot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hr-c{margin-bottom:14px;overflow:hidden}.hr-h{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 16px;border-bottom:2px solid var(--gold)}.hr-h b{font-size:15.5px;color:var(--navy)}.hr-h small,.hr-r small{display:block;color:var(--mut);font-size:12px;margin-top:2px}.hr-t{text-align:end}.hr-t b{color:#047857}
+.hr-r{display:flex;gap:13px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer}.hr-r:last-child{border-bottom:0}.hr-r:hover{background:rgba(148,163,184,.08)}.hr-d{flex:0 0 84px}.hr-d b,.hr-m b{font-size:13.5px}.hr-m{flex:1;min-width:0}.hr-v{text-align:end;white-space:nowrap}
+.hr-f{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;background:rgba(148,163,184,.07)}.hr-o{font-weight:800;color:var(--navy);margin:18px 4px 8px}
+.hr-pick{border:1px solid var(--line);border-radius:11px;max-height:36vh;overflow:auto}.hr-pick label{display:flex;gap:11px;align-items:center;padding:9px 13px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px;margin:0}.hr-pick label:last-child{border-bottom:0}.hr-pick input{width:19px;height:19px;margin:0;flex:0 0 auto}.hr-pick span{flex:1}.hr-pick small{display:block;color:var(--mut);font-size:12px}
+.hr-s{margin:0 0 12px;border:1px solid #F0CF86;background:#FFF9EC;color:#7A5200;border-radius:11px;padding:10px 14px;font-size:13.5px;cursor:pointer}.hr-s span{font-weight:700;color:var(--navy);margin-inline-start:6px}
+.m2rep{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#F8FAFC;color:var(--navy);font-size:17px;display:flex;align-items:center;justify-content:center;margin-inline-start:-4px}.m2rep:active{background:var(--gold-soft)}
+.m2rt{display:flex;align-items:center;gap:12px;pointer-events:auto}.m2rt button{border:1px solid rgba(255,255,255,.6);background:transparent;color:inherit;border-radius:9px;padding:6px 12px;font:inherit;font-weight:800}
+.wb-seg.sm button{padding:6px 11px;font-size:12.5px}.wb-w{max-height:none;-webkit-overflow-scrolling:touch}table.wb-t .wb-c{min-width:78px;max-width:104px}table.wb-t th,table.wb-t td{padding:6px 6px}table.wb-t .wb-r{min-width:58px;max-width:86px;white-space:normal;font-size:12.5px}.wb-c b{font-size:11.5px}
+.hr-h,.hr-r,.hr-f{padding-inline:13px}.hr-d{flex-basis:78px}.hr-f .btn{flex:1;justify-content:center}
+.m2wb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+
 /* البحث والفلاتر */
 .m2search{position:sticky;top:calc(var(--barh) + var(--safeT));z-index:20;background:var(--bg);margin:-14px -14px 0;padding:12px 14px 8px}
 .m2search .in{position:relative}
@@ -957,6 +987,7 @@ function mobCompose(baseStr, outbox) {
   const parties = d.parties || [];
   (outbox || []).forEach(e => {
     e.orphan = false;
+    if (e.kind === 'hours') { d.hours = (d.hours || []).filter(y => y.id !== e.id); if (!e.del) d.hours.push(JSON.parse(JSON.stringify(e.item))); return; }
     const isItem = e.kind === 'item', key = isItem ? 'items' : 'payments';
     let at = null;                                    // البند بيفضل في مكانه في الدفتر لو اتعدل
     parties.forEach(p => (p.accounts || []).forEach(a => {
@@ -2908,7 +2939,7 @@ function fullState() {
     v: 5, at: new Date().toISOString(),
     parties: DB.parties, trash: DB.trash, settings: DB.settings, audit: DB.audit || [],
     expenses: DB.expenses || [], labor: DB.labor || [], custody: DB.custody || [], templates: DB.templates || [],
-    income: DB.income || []
+    income: DB.income || [], hours: DB.hours || []
   };
 }
 function applyState(d) {
@@ -2922,6 +2953,7 @@ function applyState(d) {
   DB.custody = (d.custody || []).map(normalizeCustody);
   DB.templates = d.templates || [];
   DB.income = (d.income || []).map(normalizeIncome);
+  DB.hours = (d.hours || []).map(normalizeHour);
   if (!DB.settings.projects) DB.settings.projects = PROJECT_LIST.slice();
 }
 function stateCounts(d) {
@@ -7379,6 +7411,7 @@ function saveQuickItem(pid) {
   const date = dval('qiDate');
   if (lockGuard(date)) return;
   if (dupAsk('item|' + desc + '|' + amount, 'البند <b>' + esc(desc) + '</b> بنفس المبلغ متسجل قبل كده عند ' + esc(p.name) + ':', simItems(p, desc, amount), () => saveQuickItem(pid))) return;
+  if (!simItems(p, desc, amount).length && wbAsk(p, { name: '', project: proj, floors: [], items: [] }, desc, sval('qiFloor'), proj, () => saveQuickItem(pid))) return;
 
   const matches = accountsForProject(p, proj);
   let aid;
@@ -7778,6 +7811,7 @@ function saveWork() {
     if (!wkPm) return projMoveAsk(wkP, wkA, pm0.proj, () => saveWork(), pm0.accs, wkKey);
   }
   if (cid && cid !== '__new' && dupAsk('item|' + desc + '|' + amount, 'البند <b>' + esc(desc) + '</b> بنفس المبلغ متسجل قبل كده عند ' + esc(findParty(cid).name) + ':', simItems(findParty(cid), desc, amount), () => saveWork())) return;
+  if (cid && cid !== '__new' && !simItems(findParty(cid), desc, amount).length && wbAsk(findParty(cid), findAcc(findParty(cid), sval('wkAcc')) || { name: '', project: proj, floors: [], items: [] }, desc, sval('wkFloor'), proj, () => saveWork())) return;
   window._pmChoice = null;
   snapshot();
   let p;
@@ -8170,6 +8204,7 @@ function saveItem(pid, aid, iid) {
   const pm = projMoveChoice(pmKey, pm0);
   if (!pm) return projMoveAsk(p, a, pm0.proj, () => saveItem(pid, aid, iid), pm0.accs, pmKey);
   if (!iid && dupAsk('item|' + desc + '|' + amount, 'البند <b>' + esc(desc) + '</b> بنفس المبلغ متسجل قبل كده عند ' + esc(p.name) + ':', simItems(p, desc, amount), () => saveItem(pid, aid, iid))) return;
+  if (!iid && !simItems(p, desc, amount).length && wbAsk(p, a, desc, sval('iFloor'), sval('iProj'), () => saveItem(pid, aid, iid))) return;
   window._pmChoice = null;
   snapshot();
   let tgt = a;
@@ -12763,7 +12798,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-25-m6';
+const MOB_VER = '2026-12-25-m7';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -12794,9 +12829,11 @@ function mobAllRows(st) {
     (a.payments || []).forEach(y => out.push({ p, a, y, kind: 'pay' }));
     (a.items || []).forEach(y => out.push({ p, a, y, kind: 'item' }));
   }));
+  (st.hours || []).forEach(y => { const p = (st.parties || []).find(x => x.id === y.pid) || { id: y.pid, name: '' }, a = (p.accounts || []).find(x => x.id === y.aid) || { id: y.aid, name: '', project: '' }; out.push({ p, a, y, kind: 'hours' }); });      // دفتر الساعات
   return out;
 }
-const mobRowOf = e => e.kind === 'item' ? e.item : e.pay;
+const mobRowOf = e => e.kind === 'item' || e.kind === 'hours' ? e.item : e.pay;
+const mobLapHours = () => !!(MOB.base && /"mobCaps":\[[^\]]*"hours"/.test(MOB.base));      // اللاب بيعرف يستقبل دفتر الساعات؟
 /* رقم النسخة لازم يكبر دايماً حتى لو الحركة اتشالت من الطابور ورجعت تاني (تعديل/مسح حركة اتعملت من الموبايل قبل كده) —
    اللاب بيتجاهل أي نسخة رقمها مش أكبر من اللي طبّقه. فبنستخدم الوقت. */
 const mobNextRev = r => Math.max((r || 0) + 1, Date.now());
@@ -12858,7 +12895,7 @@ save = function () {
     }
     if (e.del || e.pid !== p.id || e.aid !== a.id || JSON.stringify(mobRowOf(e)) !== json) {
       Object.assign(e, { kind, pid: p.id, aid: a.id, pname: p.name, aname: a.name, del: false, rev: mobNextRev(e.rev), at: now });
-      if (kind === 'item') { e.item = row; delete e.pay; } else { e.pay = row; delete e.item; }
+      if (kind !== 'pay') { e.item = row; delete e.pay; } else { e.pay = row; delete e.item; }
       e.aproj = a.project || '';                 // (السداد كمان — لو الحساب جديد اللاب محتاج مشروعه)
     }
   });
@@ -12873,7 +12910,7 @@ save = function () {
     if (seen.has(id) || MOB.outbox.some(e => e.id === id)) return;
     const e = { id, kind: b.kind, rev: mobNextRev(0), sentRev: -1, base: true, del: true, created: now, at: now,
       pid: b.pid, aid: b.aid, pname: b.pname, aname: b.aname };
-    if (b.kind === 'item') e.item = b.row; else e.pay = b.row;
+    if (b.kind !== 'pay') e.item = b.row; else e.pay = b.row;
     MOB.outbox.push(e);
   });
   MOB.good = JSON.stringify(cur);
@@ -12980,9 +13017,9 @@ async function mobSync(manual) {
   MOB.busy = true; MOB.busySince = Date.now(); mobPaint();
   try {
     /* ١. نبعت الحركات. البنود بتستنى لحد ما البرنامج على اللاب يبقى بالنسخة اللي بتعرف تدخّلها */
-    const send = MOB.outbox.filter(e => e.sentRev < e.rev && (e.kind !== 'item' || mobLapItems()));
+    const send = MOB.outbox.filter(e => e.sentRev < e.rev && (e.kind !== 'item' || mobLapItems()) && (e.kind !== 'hours' || mobLapHours()));
     if (send.length) {
-      await mobCall('pay_put', { items: send.map(e => ({ id: e.id, kind: e.kind || 'pay', rev: e.rev, pid: e.pid, aid: e.aid, pname: e.pname, aname: e.aname, aproj: e.aproj, pay: e.pay, item: e.item, del: !!e.del, at: e.at })) });
+      await mobCall('pay_put', { items: send.map(e => ({ id: e.id, kind: e.kind === 'hours' ? 'item' : e.kind || 'pay', rev: e.rev, pid: e.pid, aid: e.aid, pname: e.pname, aname: e.aname, aproj: e.aproj, pay: e.pay, item: e.kind === 'hours' ? Object.assign({}, e.item, { _doc: 'hours' }) : e.item, del: !!e.del, at: e.at })) });
       send.forEach(e => { e.sentRev = e.rev; e.sentAt = new Date().toISOString(); });
       mobPrune(MOB.base, MOB.baseAt);                                   // مسح اتبعت لسداد اللاب ماشافهوش أصلاً
       await IDB.set('outbox', MOB.outbox);
@@ -13072,7 +13109,7 @@ function viewSync() {
     const st = e.orphan ? '<span class="chip red">الحساب مش موجود على اللاب</span>'
       : e.sentRev < e.rev ? '<span class="chip amber">لسه على الموبايل</span>'
       : '<span class="chip blue">اتبعت ✓</span>';
-    const r = mobRowOf(e) || {}, what = e.kind === 'item' ? 'بند: ' + (r.desc || '') : 'سداد';
+    const r = Object.assign({}, mobRowOf(e)), what = e.kind === 'hours' ? 'ساعات: ' + fmt2(r.h) + ' ' + (r.eq || '') : e.kind === 'item' ? 'بند: ' + (r.desc || '') : 'سداد'; if (e.kind === 'hours') r.amount = num(r.h) * num(r.rate);
     return `<tr><td>${esc(e.pname || '')}</td><td>${esc(e.aname || '')}</td><td>${esc(what)}</td>
       <td class="num">${e.del ? '<s>' + fmt2(r.amount) + '</s> (مسح)' : fmt2(r.amount) + (e.base ? ' (تعديل)' : '')}</td>
       <td>${r.date ? dsp(r.date) : '—'}</td><td>${st}</td></tr>`;
@@ -13765,7 +13802,7 @@ function m2Party() {
     <button class="m2btn pay" onclick="openPay('${p.id}','${a.id}')">💸 سداد</button>
     <button class="m2btn item" onclick="openItem('${p.id}','${a.id}')">${p.type === 'supplier' ? '🛒 فاتورة' : '🧱 بند'}</button>
   </div>
-  <button class="m2btn wh full" style="margin-bottom:14px" onclick="m2Stmt('${p.id}','${a.id}')">📄 كشف حساب PDF</button>`;
+  <button class="m2btn wh full" style="margin-bottom:14px" onclick="m2Stmt('${p.id}','${a.id}')">📄 كشف حساب PDF</button>` + hrStrip(p, a) + (p.accounts.some(x => x.items.some(i => i.unit === 'ساعة')) || hrList().some(x => x.pid === p.id) ? `<button class="m2btn wh full" style="margin-bottom:14px" onclick="openHour('','${p.id}','${a.id}')">⏱ سجّل ساعات</button>` : '');
   /* الدفتر — الأحدث فوق، والرصيد بعد كل حركة زي دفتر اللاب بالظبط */
   const key = p.id + ':' + a.id; if (M2.ledKey !== key) { M2.ledKey = key; M2.ledN = 40; }
   const _lg = ledger(a), rows = _lg.filter(r => r.k !== 'adj').reverse().concat(_lg.filter(r => r.k === 'adj')), pend = m2pendIds();
@@ -13779,7 +13816,7 @@ function m2Party() {
     return `<a class="m2row ${pd ? 'pend' : ''}" href="javascript:void 0" onclick="${pay ? 'openPay' : 'openItem'}('${p.id}','${a.id}','${r.id}')">
       <span class="av ${pay ? 'pay' : 'item'}">${pay ? '💸' : '🧱'}</span>
       <span class="tx"><div class="t wrap">${esc(r.desc || '—')} ${kind}</div><div class="s wrap">${esc(sub)}${pd ? ' · ⏳ لسه ما اتبعتش' : ''}</div></span>
-      <span class="am"><b class="${pay ? 'c-emer' : ''}">${pay ? '−' : ''}${m2m(r.amount)}</b><small>الرصيد ${fmt(r.bal)}</small></span></a>`;
+      <span class="am"><b class="${pay ? 'c-emer' : ''}">${pay ? '−' : ''}${m2m(r.amount)}</b><small>الرصيد ${fmt(r.bal)}</small></span>${pay || num(r.cumTo) || num(r.qty) < 0 || a.settled || a.refOnly ? '' : `<button class="m2rep" aria-label="كرّر بتاريخ النهارده" title="كرّر بتاريخ النهارده" onclick="m2Rep(event,'${p.id}','${a.id}','${r.id}')">⧉</button>`}</a>`;
   }).join('') || '<div class="m2empty"><div class="big">📒</div>الحساب لسه فاضي — سجّل أول بند أو سداد</div>'}
   ${rows.length > M2.ledN ? `<button class="m2more" onclick="M2.ledN+=60;render()">اعرض حركات أقدم (${rows.length - M2.ledN})</button>` : ''}</div>`;
   return h;
@@ -13827,6 +13864,7 @@ function m2Proj() {
     ${bs && bs.b && bs.b.area ? info('تكلفة المتر (' + fmt(bs.b.area) + ' م²)', m2m(bs.perM2Committed) + ' ج.م') : ''}
     ${bs && bs.b && bs.b.units ? info('تكلفة الـ' + esc(bs.b.unitLabel) + ' (' + bs.b.units + ')', m2m(bs.perUnitCommitted)) : ''}
   </div>
+  <div class="m2wb"><button class="m2btn wh" onclick="wbGo('${m2q(name)}','fl')">▦ مراحل الأدوار</button><button class="m2btn wh" onclick="wbGo('${m2q(name)}','apt')">▦ الشقق</button></div>
   <div class="m2h"><b>الحسابات على المشروع <span class="m2tag">${rows.length}</span></b></div>
   <div class="m2card">${rows.map(x => { const r = m2bal(accRem(x.a));
     return `<a class="m2row" href="javascript:void 0" onclick="go('party','${x.p.id}','${x.a.id}')">
@@ -13858,6 +13896,8 @@ function m2More() {
   </div>
   <div class="m2h"><b>المشاريع والأسعار</b></div>
   <div class="m2card">
+    ${row('▦', 'g', 'المراحل والشقق', 'إيه خلص وإيه فاضل — دوس على الخانة تسجّلها', "go('wb')")}
+    ${row('⏱', 'b', 'دفتر الساعات', 'لودر وحفار: من الساعة كام لكام', "go('hours')")}
     ${row('⚖', 's', 'مقارنة المشاريع', '', "go('compare')")}
     ${row('🧱', 'y', 'أسعار مواد البناء', 'كل قسم بأصنافه وسعر كل مورد', "go('catalog')")}
     ${row('🏷', 'y', 'أسعار المواد', 'تطور السعر والكميات من الحسابات', "go('prices')")}
@@ -14084,6 +14124,392 @@ imHint = function (pfx, html) { const F = IM_F[pfx], m = html && F ? imLookup(pf
 
 NAVS.push({ k: 'catalog', t: 'أسعار مواد البناء', i: '🧱' });
 VIEWS.catalog = () => viewCtm();
+
+/* ================= جداول المراحل والشقق (wb — ٢٥ ديسمبر) =================
+   الأدوار (أو الشقق) قدام مراحل الشغل: الخانة الخضرا = متسجل لها بند. الجدول بيقرا من البنود نفسها (من اسم البند والدور)،
+   والدوس على خانة فاضية بيسجل بند عادي — فمفيش أي بيانات زيادة على البنود. نفس الكود ده في اللاب والموبايل.
+   settings.wb[المشروع][fl|apt] = {rows, cols:[{id,pid,aid,n,alt,u,p}], mark:{'عمود|صف':'ok'|'na'}} — بس لو المستخدم عدّل الجدول (من اللاب). */
+const WB_ORD = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+const WB_FL = ['الأساسات', 'البدروم', 'الأرضي المنخفض الثالث', 'الأرضي المنخفض الثاني', 'الأرضي المنخفض الأول', 'الأرضي'].concat(WB_ORD.slice(1), ['السطح']);
+const wbJ = s => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+const wbMob = () => typeof MOB_VER !== 'undefined';
+/* «اولي / الأول / تانية» ← رقم */
+function wbOrdN(w) {
+  w = String(w || ''); if (w.length > 4 && w.startsWith('ال')) w = w.slice(2);
+  const m = [/^اول[يه]?$/, /^(ثان|تان)(ي|يه)?$/, /^((ثال|تال)[ثت]ه?|ثاث)$/, /^رابعه?$/, /^خامسه?$/, /^(ساد|سات)[ست]ه?$/, /^سابعه?$/, /^(ثا|تا)منه?$/, /^تاسعه?$/, /^عاشره?$/].findIndex(r => r.test(w));
+  return m + 1;
+}
+function wbFloorWord(w) {
+  if (/^و.{3,}/.test(w)) { const r = wbFloorWord(w.slice(1)); if (r) return r; }
+  if (/^(ال)?ارضي$/.test(w)) return 'الأرضي'; if (/^(ال)?بدروم$/.test(w)) return 'البدروم'; if (/^(ال)?(سطح|روف)$/.test(w)) return 'السطح'; if (/^(ال)?اساسات$/.test(w)) return 'الأساسات';
+  const n = wbOrdN(w); return n ? WB_ORD[n] : '';
+}
+/* أدوار مكتوبة في كلام: «الدور الاول والثاني»، «الارضي المنخفض الثاني»، «4 ادوار» — بترجّع الأدوار والكلام اللي فاضل */
+function wbFloors(t) {
+  const T = dupNorm(t).split(' ').filter(Boolean), out = [], rest = [];
+  for (let k = 0; k < T.length; k++) {
+    const w = T[k];
+    if (/^(ال)?ارضي$/.test(w) && /^(ال)?منخفض$/.test(T[k + 1] || '')) { const n = wbOrdN(T[k + 2]); out.push('الأرضي المنخفض ' + (WB_ORD[n] || 'الأول')); k += n ? 2 : 1; continue; }
+    if (/^(ال)?(دور|ادوار|دورين)$/.test(w)) {
+      const h = []; let j = k + 1;
+      while (j < T.length) { if (T[j] === 'و') { j++; continue; } const f = wbFloorWord(T[j]); if (!f) break; h.push(f); j++; }
+      const n = +T[k - 1]; if (!h.length && w === 'ادوار' && n > 1 && n < 11) { rest.pop(); for (let x = 1; x <= n; x++) h.push(WB_ORD[x]); }
+      out.push(...h); k = j - 1; continue;
+    }
+    rest.push(w);
+  }
+  return { f: [...new Set(out)], rest };
+}
+const wbFloorName = t => { const r = wbFloors(t); if (r.f.length) return r.f; const f = dupNorm(t).split(' ').map(wbFloorWord).filter(Boolean); return [...new Set(f)]; };
+/* أرقام الشقق اللي بعد كلمة شقة/شقق: «شقق 102+104+106»، «شقة 304»، «شقق 101-106» */
+function wbApts(t) {
+  const s = toEnDigits(String(t || '')), m = /شق(?:ة|ه|ق|تين)\s*(?:رقم\s*)?([\d\s+،,\-–و\/]*)/.exec(s), out = [];
+  if (!m || !/\d/.test(m[1])) return { a: [], cut: s };
+  let seg = m[1], tail = s.slice(m.index + m[0].length); if (/^\s*[*×x]/.test(tail)) return { a: [], cut: s };       // 170*3 = مساحة مش رقم شقة
+  seg.replace(/(\d{1,4})\s*[-–]\s*(\d{1,4})/g, (z, a, b) => { a = +a; b = +b; if (b > a && b - a < 40 && String(a).length === String(b).length) for (let x = a; x <= b; x++) out.push(String(x)); return ' '; });
+  (seg.match(/\d{1,4}/g) || []).forEach(x => out.push(x));
+  return { a: [...new Set(out)], cut: s.slice(0, m.index) + ' ' + tail };
+}
+const WB_SKIP = new Set(['شقه', 'شقق', 'رقم', 'في', 'من', 'عن', 'و', 'دور']), WB_FILL = new Set(['معجون', 'اعمال', 'شغل', 'خرسانه', 'بند']);
+function wbToks(L) {
+  const T = L.filter(w => !/^\d+$/.test(w)).map(w => { const n = wbOrdN(w); return n ? '#' + n : dupTok(w); }).filter(w => w && !WB_SKIP.has(w));
+  const F = T.filter(w => !WB_FILL.has(w)); return [...new Set(F.length ? F : T)];
+}
+const wbTEq = (x, y) => x === y || (x[0] !== '#' && y[0] !== '#' && Math.min(x.length, y.length) >= 5 && dupLev(x, y, 2) <= (Math.min(x.length, y.length) >= 6 ? 2 : 1));
+const wbSame = (A, B) => A.length === B.length && A.every(x => B.some(y => wbTEq(x, y)));
+const wbIn = (A, B) => A.length > 0 && A.every(x => B.some(y => wbTEq(x, y)));
+const wbNameToks = n => wbToks(wbFloors(wbApts(n).cut).rest);
+/* البند ← أدواره وشققه واسم الشغل */
+function wbParse(a, i) {
+  const ap = wbApts(i.desc), fl = wbFloors(ap.cut);
+  let f = fl.f; if (!f.length && (i.floor || '').trim()) f = wbFloorName(i.floor);
+  if (!f.length && !ap.a.length) { f = wbFloors(a.name || '').f; if (!f.length && (a.floors || []).length === 1) f = wbFloorName(a.floors[0]); }
+  return { f, ap: ap.a, tk: wbToks(fl.rest) };
+}
+function wbTitle(desc) {
+  const s = String(desc || '').replace(/\s*(ال)?(أ|ا)رضي\s+(ال)?منخفض.*$/, '').replace(/\s*(ل|لل|ال)?(دور|أدوار|ادوار|شقق|شقة|شقه)(\s.*)?$/, '').replace(/[\d\s+*\-–:،]+$/, '').trim();
+  const pr = /\(\s*([^)]+?)\s*\)/.exec(String(desc || '')), ex = s && pr && s.indexOf(pr[1]) < 0 && !/\d/.test(pr[1]) ? ' ' + pr[1] : '';      // «عزل حمامات الدور الاول (الوزر)» غير «عزل حمامات»
+  return s ? s + ex : wbToks(wbFloors(wbApts(desc).cut).rest).filter(x => x[0] !== '#').join(' ') || String(desc || '').trim();
+}
+/* كل بنود المقاولين على المشروع */
+function wbItems(proj) {
+  const R = [];
+  DB.parties.forEach(p => { if (isCarry(p) || p.type !== 'contractor') return; p.accounts.forEach(a => { if (a.refOnly) return; a.items.forEach(i => { if (num(i.qty) < 0 || num(i.amount) < 0 || itemProjects(a, i).indexOf(proj) < 0) return; R.push({ p, a, i, z: wbParse(a, i) }); }); }); });
+  return R;
+}
+const wbKeys = (x, kind) => kind === 'apt' ? x.z.ap : x.z.ap.length ? [] : x.z.f;
+const wbSaved = (proj, kind) => { const w = DB.settings.wb && DB.settings.wb[proj]; return w && w[kind] && Array.isArray(w[kind].cols) ? w[kind] : null; };
+/* الجدول التلقائي من الشغل المتسجل */
+function wbDerive(items, kind) {
+  const G = [], byAcc = new Set(), C = {};
+  if (kind === 'fl') {                                      // حساب كل بند فيه دور لوحده وبأسماء مختلفة ← عمود باسم الحساب
+    items.forEach(x => { const k = wbKeys(x, kind); if (k.length) (C[x.a.id] = C[x.a.id] || []).push({ x, k }); });
+    Object.values(C).forEach(L => { const fs = L.flatMap(y => y.k); if (L.length >= 3 && L.every(y => y.k.length === 1) && new Set(fs).size === fs.length && !L.every(y => wbSame(y.x.z.tk, L[0].x.z.tk))) byAcc.add(L[0].x.a.id); });
+  }
+  items.forEach(x => {
+    const ks = wbKeys(x, kind); if (!ks.length || (kind === 'fl' && x.i.unit === 'ساعة')) return; const acc = byAcc.has(x.a.id);
+    if (!acc && !x.z.tk.length) return;
+    let g = G.find(y => y.pid === x.p.id && (acc ? y.aid === x.a.id : !y.aid && wbSame(y.tk, x.z.tk)));
+    if (!g) G.push(g = { pid: x.p.id, aid: acc ? x.a.id : '', tk: x.z.tk, n: acc ? x.a.name.replace(new RegExp('\\s*' + String(x.a.project || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$'), '') || x.a.name : wbTitle(x.i.desc), rows: new Set(), d: '9', u: '', p: 0, ld: '' });
+    ks.forEach(k => g.rows.add(k)); const d = x.i.date || ''; if (d && d < g.d) g.d = d; if (d >= g.ld) { g.ld = d; g.u = x.i.unit || ''; g.p = num(x.i.price); }
+    const t = wbTitle(x.i.desc); if (!acc && t.length < g.n.length) g.n = t;
+  });
+  const big = {}; G.forEach(g => g.rows.forEach(k => { (big[g.pid] = big[g.pid] || new Set()).add(k); }));
+  const K = G.filter(g => kind === 'apt' || g.rows.size > 1 || big[g.pid].size > 1 || (/^(م2|م3|شقة)$/.test(g.u) && !g.rows.has('الأرضي'))), first = {};
+  K.forEach(g => { if (!first[g.pid] || g.d < first[g.pid]) first[g.pid] = g.d; });
+  K.sort((x, y) => first[x.pid].localeCompare(first[y.pid]) || x.pid.localeCompare(y.pid) || x.d.localeCompare(y.d));
+  const cols = K.map(g => ({ id: 'a' + g.pid + '~' + (g.aid || g.tk.slice().sort().join('.')), pid: g.pid, aid: g.aid, n: g.n, alt: '', u: g.u, p: g.p }));
+  const seen = new Set(K.flatMap(g => [...g.rows])); let rows;
+  if (kind === 'apt') {
+    const F = {}; seen.forEach(k => { const n = +k, f = Math.floor(n / 100); F[f] = Math.max(F[f] || 0, n % 100); });
+    const mx = Math.min(30, Math.max(0, ...Object.keys(F).filter(f => +f).map(f => F[f]))); rows = [...seen].filter(k => +k < 100).sort((a, b) => a - b);
+    Object.keys(F).filter(f => +f).sort((a, b) => a - b).forEach(f => { for (let x = 1; x <= mx; x++) rows.push(String(f * 100 + x)); });
+  } else { const ix = [...seen].map(f => WB_FL.indexOf(f)).filter(x => x > -1), g0 = WB_FL.indexOf('الأول'), mx = Math.max(...ix, -1); rows = WB_FL.filter((f, k) => seen.has(f) || (k >= g0 && k < mx && f !== 'السطح')); }
+  return { rows, cols, mark: {}, auto: true };
+}
+/* العمود المناسب للبند: الأدق اسمًا عند نفس المقاول */
+function wbColOf(cols, x) {
+  let b = null, s = 0;
+  cols.forEach(c => { if (c.pid !== x.p.id) return; let v = 0; if (c.aid) v = c.aid === x.a.id ? 50 : 0;
+    else [c.n].concat(String(c.alt || '').split(/[،,]/)).forEach(n => { const t = wbNameToks(n); if (t.length && wbIn(t, x.z.tk)) v = Math.max(v, t.length * 2 + (wbSame(t, x.z.tk) ? 1 : 0)); }); if (v > s) { s = v; b = c; } });
+  return b;
+}
+function wbData(proj, kind) {
+  const items = wbItems(proj), sv = wbSaved(proj, kind), D = wbDerive(items, kind), B = sv || D, cell = {}, left = [], noNum = [];
+  items.forEach(x => {
+    const ks = wbKeys(x, kind);
+    if (!ks.length) { if (kind === 'apt' && x.i.unit !== 'شقة' && /\d+\s*شقق|شق(ة|ه)(\s|$)/.test(x.i.desc)) noNum.push(x); return; }
+    const c = wbColOf(B.cols, x); if (!c) { left.push(x); return; }
+    ks.forEach(k => { const z = c.id + '|' + k; (cell[z] = cell[z] || []).push(x); });
+  });
+  const rows = B.rows.slice(); Object.keys(cell).forEach(z => { const k = z.slice(z.lastIndexOf('|') + 1); if (rows.indexOf(k) < 0) rows.push(k); });
+  const o = k => kind === 'apt' ? +k : (WB_FL.indexOf(k) + 1 || 50); rows.sort((a, b) => o(a) - o(b));
+  const sug = sv ? D.cols.filter(c => !sv.cols.some(z => z.pid === c.pid && (c.aid ? z.aid === c.aid : wbIn(wbNameToks(z.n), wbNameToks(c.n)))) && left.some(x => x.p.id === c.pid)) : [];
+  return { rows, cols: B.cols, mark: B.mark || {}, cell, left, noNum, sug, auto: !sv };
+}
+const wbLabel = (kind, k) => kind === 'apt' ? 'شقة ' + k : 'الدور ' + k;
+const wbDesc = (kind, n, ks) => kind === 'apt' ? n + (ks.length > 1 ? ' شقق ' : ' شقة ') + ks.join('+') : n + (/منخفض/.test(ks[0]) || !/^(الأرضي|البدروم)$|^ال(أول|ثاني|ثالث|رابع|خامس|سادس|سابع|ثامن|تاسع|عاشر)$/.test(ks[0]) ? ' ' : ' الدور ') + ks[0];
+
+/* ---------- الشاشة ---------- */
+function wbState() {
+  const N = projectNames().filter(n => n !== UNASSIGNED); UI.wb = UI.wb || {};
+  if (N.indexOf(UI.wb.proj) < 0) { const c = {}; N.forEach(n => c[n] = wbDerive(wbItems(n), 'fl').cols.length + wbDerive(wbItems(n), 'apt').cols.length); UI.wb.proj = N.slice().sort((a, b) => c[b] - c[a])[0] || ''; }
+  UI.wb.kind = UI.wb.kind || 'fl'; return { N, S: UI.wb };
+}
+function wbGo(proj, kind) { UI.wb = { proj, kind: kind || 'fl', pid: '' }; go('wb'); }
+function viewWb() {
+  const { N, S } = wbState(), D = wbData(S.proj, S.kind), P = [...new Set(D.cols.map(c => c.pid))].map(findParty).filter(Boolean); if (S.pid && !P.some(p => p.id === S.pid)) S.pid = '';
+  const seg = (v, cur, t, js) => `<button class="${v === cur ? 'on' : ''}" onclick="${js};render()">${t}</button>`, m = wbMob();
+  return `${m ? '' : `<div class="topbar"><div><h1 class="page">▦ جداول المراحل والشقق</h1><p class="sub">الأخضر = خلص ومتسجل. دوس على خانة فاضية عشان تسجّلها بند</p></div><div class="spacer"></div>
+      <button class="btn no-print" onclick="wbEdit()">✏ عدّل الجدول</button><button class="btn no-print" onclick="wbPrint()">🖨 طباعة</button></div>`}
+  <div class="wb-bar no-print"><div class="wb-seg">${N.map(n => seg(n, S.proj, esc(n), `UI.wb.proj='${wbJ(n)}';UI.wb.pid=''`)).join('')}</div>
+    <div class="wb-seg">${seg('fl', S.kind, 'مراحل الأدوار', "UI.wb.kind='fl';UI.wb.pid=''")}${seg('apt', S.kind, 'الشقق', "UI.wb.kind='apt';UI.wb.pid=''")}</div>
+    ${P.length > 1 ? `<div class="wb-seg sm">${seg('', S.pid, 'كل المقاولين', "UI.wb.pid=''")}${P.map(p => seg(p.id, S.pid, esc(p.name), `UI.wb.pid='${p.id}'`)).join('')}</div>` : ''}</div>
+  ${D.sug.length ? `<div class="note no-print">🆕 شغل متسجل ومش في الجدول: ${D.sug.map(c => `<b>${esc(c.n)}</b> (${esc(findParty(c.pid).name)})`).join('، ')}${m ? '' : ` <button class="btn sm" onclick="wbAddSug()">ضيفهم للجدول</button>`}</div>` : ''}
+  <div class="card">${D.cols.length && D.rows.length ? `<div class="tbl-wrap wb-w">${wbTable(D, S)}</div>` : `<div class="empty"><div class="big">▦</div>${S.kind === 'apt' ? 'مفيش بنود مكتوب فيها أرقام شقق في المشروع ده' : 'مفيش شغل متسجل بالأدوار في المشروع ده'}${m ? '' : '<div style="margin-top:12px"><button class="btn navy" onclick="wbEdit()">اعمل الجدول</button></div>'}</div>`}</div>
+  ${D.noNum.length ? `<div class="hint-k no-print" style="padding:9px 4px">بنود فيها شقق من غير أرقام، فمش باينة في الجدول: ${D.noNum.slice(0, 6).map(x => `<a href="javascript:void 0" onclick="openItem('${x.p.id}','${x.a.id}','${x.i.id}')">${esc(x.i.desc)} — ${esc(x.p.name)}</a>`).join('، ')}. افتح البند واكتب رقم الشقة (مثلًا: شقة 104).</div>` : ''}`;
+}
+function wbTable(D, S, print) {
+  const cols = D.cols.filter(c => !S.pid || c.pid === S.pid), P = []; cols.forEach(c => { const l = P[P.length - 1]; if (l && l.pid === c.pid) l.n++; else P.push({ pid: c.pid, n: 1 }); });
+  const st = (c, k) => { const L = D.cell[c.id + '|' + k]; return L ? 'ok' : D.mark[c.id + '|' + k] || ''; };
+  let g = null;
+  return `<table class="wb-t mkeep"><thead><tr><th rowspan="2" class="wb-r">${S.kind === 'apt' ? 'الشقة' : 'الدور'}</th>${P.map(x => `<th colspan="${x.n}" class="wb-p">${esc((findParty(x.pid) || { name: '؟' }).name)}</th>`).join('')}</tr>
+    <tr>${cols.map(c => { const need = D.rows.filter(k => st(c, k) !== 'na'), ok = need.filter(k => st(c, k)); return `<th class="wb-c"><b>${esc(c.n)}</b><small>${ok.length} من ${need.length}</small></th>`; }).join('')}</tr></thead>
+    <tbody>${D.rows.map(k => { const f = S.kind === 'apt' ? Math.floor(+k / 100) : 0, sep = g !== null && f !== g; g = f;
+      return `<tr class="${sep ? 'wb-sep' : ''}"><th class="wb-r">${esc(k)}</th>${cols.map(c => { const L = D.cell[c.id + '|' + k], s = st(c, k), last = L && L[L.length - 1], pc = L && L.length === 1 && num(last.i.pct) && num(last.i.pct) < 100 ? fmt(last.i.pct) + '%' : '✓';
+        return `<td class="wb-x ${s}" ${print ? '' : `onclick="wbCell('${wbJ(c.id)}','${wbJ(k)}')"`}>${L ? `<b>${pc}</b><small>${last.i.date ? dsp(last.i.date).slice(0, 5) : ''}${L.length > 1 ? ' ×' + L.length : ''}</small>` : s === 'ok' ? '<b>✓</b>' : s === 'na' ? '—' : print ? '' : '<i>+</i>'}</td>`; }).join('')}</tr>`; }).join('')}</tbody>
+    <tfoot><tr><th class="wb-r">اتسجل</th>${cols.map(c => { const I = new Set(); D.rows.forEach(k => (D.cell[c.id + '|' + k] || []).forEach(x => I.add(x.i))); return `<td class="num">${fmt([...I].reduce((s, i) => s + itemNet(i), 0))}</td>`; }).join('')}</tr></tfoot></table>`;
+}
+function wbPrint() { const { S } = wbState(), D = wbData(S.proj, S.kind); if (!D.cols.length) return toast('الجدول فاضي', 'err'); printReport((S.kind === 'apt' ? 'جدول الشقق ' : 'مراحل الأدوار ') + S.proj, wbTable(D, S, true)); }
+
+/* ---------- الدوس على خانة ---------- */
+function wbCell(cid, k) {
+  const { S } = wbState(), D = wbData(S.proj, S.kind), c = D.cols.find(x => x.id === cid); if (!c) return; const L = D.cell[cid + '|' + k], p = findParty(c.pid); if (!p) return;
+  if (!L) return wbNew(cid, k);
+  modal(c.n + ' — ' + wbLabel(S.kind, k), `<div class="hint" style="margin-bottom:8px">${esc(p.name)}</div>${L.map(({ a, i }) => `<div class="wb-i"><div><b>${esc(i.desc)}</b><small>${i.date ? dsp(i.date) : 'من غير تاريخ'} · ${esc(a.name)}<br>${fmt2(i.qty)} ${esc(i.unit || '')} × ${fmt2(i.price)} = <b>${fmt2(i.amount)}</b></small></div><button class="btn sm" onclick="closeModal();openItem('${p.id}','${a.id}','${i.id}')">افتح البند</button></div>`).join('')}`,
+    `<button class="btn" onclick="wbNew('${wbJ(cid)}','${wbJ(k)}')">+ سجّل عليها تاني</button><button class="btn navy" onclick="closeModal()">تمام</button>`);
+}
+/* حساب المرحلة: حساب الدور نفسه لو فيه، وإلا آخر حساب اتسجل فيه نفس الشغل، وإلا آخر حساب للمقاول في المشروع */
+function wbAcc(p, proj, D, c, k, kind) {
+  const A = p.accounts.filter(a => !a.refOnly && accCoversProject(a, proj)), J = []; D.rows.forEach(r => (D.cell[c.id + '|' + r] || []).forEach(x => J.push(x)));
+  J.sort((x, y) => (x.i.date || '').localeCompare(y.i.date || '')); const last = J.length ? J[J.length - 1].a : null;
+  if (kind === 'fl') {
+    const T = a => wbToks(wbFloors(a.name).rest), lf = last && wbFloors(last.name).f;
+    const own = A.find(a => { const f = wbFloors(a.name).f; return f.length === 1 && f[0] === k && (!last || !lf.length || wbSame(T(a), T(last))); }); if (own) return { A, id: own.id, nu: '' };
+    if (last && lf.length === 1 && lf[0] !== k) return { A, id: '__new', nu: wbDesc('fl', wbTitle(last.name), [k]) };      // عامل حساب لكل دور
+  }
+  const O = A.filter(a => !a.settled), dl = a => a.items.reduce((m, i) => (i.date || '') > m ? i.date : m, ''), nx = O.slice().sort((x, y) => dl(y).localeCompare(dl(x)))[0];
+  return { A, id: last && A.indexOf(last) > -1 ? last.id : nx ? nx.id : '__new', nu: '' };
+}
+function wbNew(cid, k) {
+  const { S } = wbState(), D = wbData(S.proj, S.kind), c = D.cols.find(x => x.id === cid), p = findParty(c.pid), apt = S.kind === 'apt';
+  const J = []; D.rows.forEach(r => (D.cell[cid + '|' + r] || []).forEach(x => { if (J.indexOf(x) < 0) J.push(x); })); J.sort((x, y) => (x.i.date || '').localeCompare(y.i.date || ''));
+  const l = J.length ? J[J.length - 1].i : null, u = l ? l.unit : c.u, pr = l ? num(l.price) : num(c.p); let q = '';
+  if (apt) { const n = l ? wbApts(l.desc).a.length || 1 : 1; q = l ? num(l.qty) / n : 1; }
+  else { const same = wbItems(S.proj).filter(x => x.p.id === c.pid && (x.i.unit || '') === (u || '') && num(x.i.qty) > 0).sort((x, y) => (x.i.date || '').localeCompare(y.i.date || '')), h = same.filter(x => x.z.f.length === 1 && x.z.f[0] === k).pop(); q = h && !/^(مقطوعية|عدد|يومية|ساعة)$/.test(u || '') ? num(h.i.qty) : l ? num(l.qty) : 1; }
+  const ac = wbAcc(p, S.proj, D, c, k, S.kind); window._wbN = { cid, k, kind: S.kind, proj: S.proj, pid: p.id, n: c.n, ks: new Set([k]) };
+  const free = apt ? D.rows.filter(r => !D.cell[cid + '|' + r] && !D.mark[cid + '|' + r] || r === k) : [];
+  modal('تسجيل ' + c.n + (apt ? '' : ' — ' + wbLabel('fl', k)), `
+    <div class="note" style="margin-bottom:12px"><b>${esc(p.name)}</b> · ${esc(S.proj)}</div>
+    ${apt ? `<div class="f"><label>الشقق اللي خلصت — دوس عليها</label><div class="wb-ch">${free.map(r => `<button type="button" data-k="${esc(r)}" class="${r === k ? 'on' : ''}" onclick="wbTog(this)">${esc(r)}</button>`).join('')}</div></div>` : ''}
+    <div class="grid2"><div class="f"><label>التاريخ</label><input id="wbD" data-date value="${dsp(todayISO())}"></div>
+      <div class="f"><label>الوحدة</label><input id="wbU" list="wbUL" value="${esc(u || '')}"></div></div>
+    <div class="grid2"><div class="f"><label>${apt ? 'الكمية للشقة الواحدة' : 'المساحة / الكمية'}</label><input id="wbQ" data-money inputmode="decimal" value="${q ? fmtMoney(q) : ''}" oninput="wbCalc()"></div>
+      <div class="f"><label>السعر</label><input id="wbP" data-money inputmode="decimal" value="${pr ? fmtMoney(pr) : ''}" oninput="wbCalc()"></div></div>
+    <div class="f"><label>الحساب</label><select id="wbA" onchange="wbCalc()">${ac.A.map(a => `<option value="${a.id}" ${a.id === ac.id ? 'selected' : ''}>${esc(a.name)}${a.settled ? ' (خالص)' : ''}</option>`).join('')}<option value="__new" ${ac.id === '__new' ? 'selected' : ''}>＋ حساب جديد</option></select>
+      <input id="wbAN" style="margin-top:7px" value="${esc(ac.nu || projNewAccName(p, S.proj))}" placeholder="اسم الحساب الجديد"></div>
+    <div class="wb-sum" id="wbS"></div><datalist id="wbUL">${UNITS.map(u => `<option>${u}</option>`).join('')}</datalist>
+    ${wbMob() ? '' : `<div class="hint-k" style="margin-top:10px">من غير بند: <a href="javascript:void 0" onclick="wbMark('ok')">✓ خلصت قبل كده</a> · <a href="javascript:void 0" onclick="wbMark('na')">— مش مطلوبة</a>${D.mark[cid + '|' + k] ? ' · <a href="javascript:void 0" onclick="wbMark(\'\')">رجّعها فاضية</a>' : ''}</div>`}`,
+    `<button class="btn gold" onclick="wbSave()">سجّل البند</button><button class="btn" onclick="closeModal()">إلغاء</button>`);
+  wbCalc();
+}
+function wbTog(b) { const s = window._wbN.ks, k = b.dataset.k; if (s.has(k)) s.delete(k); else s.add(k); b.classList.toggle('on', s.has(k)); wbCalc(); }
+function wbRead() { const w = window._wbN, ks = [...w.ks].sort((a, b) => w.kind === 'apt' ? a - b : 0), q = Math.round(mval('wbQ') * (w.kind === 'apt' ? ks.length : 1) * 1000) / 1000, pr = mval('wbP'); return { ks, q, pr, t: Math.round(q * pr * 100) / 100, desc: ks.length ? wbDesc(w.kind, w.n, ks) : '' }; }
+function wbCalc() { const r = wbRead(), n = $('#wbAN'); if (n) n.style.display = sval('wbA') === '__new' ? 'block' : 'none'; $('#wbS').innerHTML = r.ks.length ? `<span>${esc(r.desc)}</span><b class="num">${fmt2(r.q)} × ${fmt2(r.pr)} = ${fmt2(r.t)}</b>` : '<span>اختار شقة واحدة على الأقل</span>'; }
+function wbSave() {
+  const w = window._wbN, r = wbRead(), p = findParty(w.pid), date = dval('wbD'); if (!r.ks.length) return toast('اختار شقة واحدة على الأقل', 'err'); if (!(r.q > 0)) return toast('اكتب الكمية', 'err'); if (!(r.pr > 0)) return toast('اكتب السعر', 'err'); if (!date) return toast('اكتب التاريخ', 'err');
+  if (lockGuard(date)) return; let a = findAcc(p, sval('wbA')); const nn = sval('wbAN'); if (!a && !nn) return toast('اكتب اسم الحساب الجديد', 'err');
+  if (!a && wbMob() && !mobLapNewAcc()) return toast(MOB_NEW_ACC, 'err');
+  const fl = w.kind === 'fl' ? r.ks[0] : [...new Set(r.ks.map(k => Math.floor(+k / 100)))], tmp = a || { name: nn, project: w.proj, floors: [], items: [] };
+  if (wbAsk(p, tmp, r.desc, '', w.proj, () => wbSave())) return;
+  snapshot();
+  if (!a) { a = normalizeAcc(Object.assign({ name: nn, project: w.proj, mode: 'items', items: [], payments: [] }, wbMob() ? { id: newAccId() } : {})); p.accounts.push(a); logAction('account', 'حساب جديد «' + a.name + '» لـ ' + p.name + ' من جدول ' + (w.kind === 'apt' ? 'الشقق' : 'المراحل')); }
+  const pj = a.project && canonProject(a.project) === w.proj ? '' : w.proj;
+  a.items.push({ id: uid(), date, desc: r.desc, loc: '', proj: pj, qty: r.q, unit: sval('wbU'), price: r.pr, amount: r.t, pct: 100, photo: '', floor: w.kind === 'fl' ? fl : fl.length === 1 && WB_ORD[fl[0]] ? WB_ORD[fl[0]] : '', extra: false, extraOk: false, extraRef: '', retention: 0, advanceDeduction: 0, deductions: 0, cumTo: 0 });
+  if (sval('wbU')) p.lastUnit = sval('wbU');
+  logAction('item', 'بند جديد من الجدول: ' + p.name + ' / ' + a.name + ' — ' + r.desc + ' — ' + fmt(r.t)); save(); closeModal(); render(); toast('اتسجل ✓ — ' + r.desc, 'ok');
+}
+/* «المرحلة دي اتحسبت قبل كده» — في الجدول وفي أي فورم بند */
+function wbAsk(p, a, desc, floor, proj, proceed) {
+  try {
+    if (!p || p.type !== 'contractor') return false; const pj = canonProject(proj || a.project || ''); if (!pj || pj === UNASSIGNED) return false;
+    const z = wbParse(a, { desc, floor }), I = wbItems(pj).filter(x => x.p.id === p.id), hit = []; if (!z.tk.length) return false; let who = '';
+    if (z.ap.length) { const H = new Set(); I.forEach(x => { const c = x.z.ap.filter(k => z.ap.indexOf(k) > -1); if (c.length && (wbIn(z.tk, x.z.tk) || wbIn(x.z.tk, z.tk))) { c.forEach(k => H.add(k)); hit.push(x); } }); who = [...H].map(k => 'شقة ' + k).join(' و'); }
+    else if (z.f.length) { const D = wbData(pj, 'fl'), c = wbColOf(D.cols, { p, a, z }); if (c) z.f.forEach(k => (D.cell[c.id + '|' + k] || []).forEach(x => { if (hit.indexOf(x) < 0) hit.push(x); })); who = z.f.map(k => wbLabel('fl', k)).join(' و'); }
+    if (!hit.length) return false;
+    return dupAsk('wb|' + p.id + '|' + desc, '<b>' + esc(who) + '</b> متسجل لها الشغل ده قبل كده عند ' + esc(p.name) + ':', hit.map(({ a, i }) => ({ t: i.desc + ' — ' + fmt2(i.amount), s: (i.date ? dsp(i.date) : 'من غير تاريخ') + ' · ' + a.name, open: `go('party','${p.id}','${a.id}')` })), proceed);
+  } catch (e) { logErr('wbAsk', e.message); return false; }
+}
+
+/* ---------- تعديل الجدول (من اللاب) ---------- */
+function wbKeep(proj, kind) { const W = DB.settings.wb = DB.settings.wb || {}, P = W[proj] = W[proj] || {}; if (!P[kind]) { const d = wbDerive(wbItems(proj), kind); P[kind] = { rows: d.rows, cols: d.cols, mark: {} }; } return P[kind]; }
+function wbMark(v) {
+  const w = window._wbN; snapshot(); const B = wbKeep(w.proj, w.kind), z = w.cid + '|' + w.k; B.mark = B.mark || {}; if (v) B.mark[z] = v; else delete B.mark[z];
+  logAction('system', 'جدول ' + w.proj + ': ' + w.n + ' / ' + wbLabel(w.kind, w.k) + ' ← ' + (v === 'ok' ? 'خلصت قبل كده' : v ? 'مش مطلوبة' : 'فاضية')); save(); closeModal(); render();
+}
+function wbAddSug() { const { S } = wbState(), D = wbData(S.proj, S.kind); snapshot(); const B = wbKeep(S.proj, S.kind); D.sug.forEach(c => B.cols.push(c)); save(); render(); toast('اتضافوا ✓', 'ok'); }
+function wbEdit() {
+  const { S } = wbState(), D = wbData(S.proj, S.kind); window._wbE = { proj: S.proj, kind: S.kind, cols: JSON.parse(JSON.stringify(D.cols)), rows: D.rows.slice() }; wbEditDraw();
+}
+function wbEditDraw() {
+  const E = window._wbE, C = DB.parties.filter(p => p.type === 'contractor' && !isCarry(p)).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  modal((E.kind === 'apt' ? 'جدول الشقق — ' : 'مراحل الأدوار — ') + E.proj, `
+    ${E.kind === 'apt' ? `<div class="f"><label>أرقام الشقق</label><textarea id="wbR" rows="3" style="direction:ltr;text-align:right">${esc(E.rows.join(' '))}</textarea>
+        <div class="wb-gen">أو اعملهم: من الدور <input id="wbG1" value="1"> لـ <input id="wbG2" value="4"> وكل دور <input id="wbG3" value="6"> شقق <button class="btn sm" onclick="wbGen()">اعمل الأرقام</button></div></div>`
+      : `<div class="f"><label>الأدوار</label><div class="wb-ch">${[...new Set(WB_FL.concat(E.rows))].map(f => `<button type="button" data-k="${esc(f)}" class="${E.rows.indexOf(f) > -1 ? 'on' : ''}" onclick="this.classList.toggle('on')">${esc(f)}</button>`).join('')}</div></div>`}
+    <label class="wb-l">الشغل (الأعمدة بالترتيب)</label>
+    <div class="tbl-wrap" style="max-height:44vh"><table class="wb-e"><thead><tr><th>اسم الشغل</th><th>المقاول</th><th title="لو الشغل ده مكتوب في بنود قديمة باسم تاني — افصل بينهم بفاصلة">أسماء تانية ليه</th><th>الوحدة</th><th>السعر</th><th></th></tr></thead><tbody>
+      ${E.cols.map((c, k) => `<tr data-n="${k}"><td><input data-f="n" value="${esc(c.n)}"></td><td><select data-f="pid">${C.map(p => `<option value="${p.id}" ${p.id === c.pid ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></td><td><input data-f="alt" value="${esc(c.alt || '')}" placeholder="${c.aid ? 'كل بنود الحساب' : ''}"></td><td><input data-f="u" list="wbUL" value="${esc(c.u || '')}"></td><td><input data-f="p" value="${c.p ? fmtMoney(c.p) : ''}"></td>
+        <td class="wb-b"><button class="btn sm ghost" onclick="wbMv(${k},-1)">▲</button><button class="btn sm ghost" onclick="wbMv(${k},1)">▼</button><button class="btn sm ghost" onclick="wbRm(${k})">✕</button></td></tr>`).join('')}</tbody></table></div>
+    <button class="btn sm" style="margin-top:8px" onclick="wbCol()">＋ شغل جديد</button>
+    <datalist id="wbUL">${UNITS.map(u => `<option>${u}</option>`).join('')}</datalist><div class="hint-k" style="margin-top:9px">شيل عمود من هنا مابيمسحش أي بند من الحسابات.</div>`,
+    `<button class="btn gold" onclick="wbEditSave()">حفظ</button>${wbSaved(E.proj, E.kind) ? '<button class="btn" onclick="wbReset()">رجّعه تلقائي من البنود</button>' : ''}<button class="btn" onclick="closeModal()">إلغاء</button>`, true);
+}
+function wbEditRead() {
+  const E = window._wbE; document.querySelectorAll('.wb-e tbody tr').forEach(r => { const c = E.cols[+r.dataset.n]; r.querySelectorAll('[data-f]').forEach(e => { const f = e.dataset.f, v = e.value.trim(); if (f === 'pid' && v !== c.pid) c.aid = ''; c[f] = f === 'p' ? num(toEnDigits(v).replace(/,/g, '')) : v; }); });
+  if (E.kind === 'apt') E.rows = [...new Set(toEnDigits($('#wbR').value).match(/\d{1,4}/g) || [])]; else E.rows = [...document.querySelectorAll('.modal .wb-ch button.on')].map(b => b.dataset.k);
+}
+function wbGen() { wbEditRead(); const a = +toEnDigits(sval('wbG1')), b = +toEnDigits(sval('wbG2')), n = +toEnDigits(sval('wbG3')); if (!(a > 0 && b >= a && b < 60 && n > 0 && n < 41)) return toast('راجع الأرقام', 'err'); const R = []; for (let f = a; f <= b; f++) for (let x = 1; x <= n; x++) R.push(String(f * 100 + x)); window._wbE.rows = R; wbEditDraw(); }
+function wbMv(k, d) { wbEditRead(); const L = window._wbE.cols; if (!L[k + d]) return; [L[k], L[k + d]] = [L[k + d], L[k]]; wbEditDraw(); }
+function wbRm(k) { wbEditRead(); window._wbE.cols.splice(k, 1); wbEditDraw(); }
+function wbCol() { wbEditRead(); const L = window._wbE.cols, l = L[L.length - 1], p = l ? l.pid : (DB.parties.find(x => x.type === 'contractor' && !isCarry(x)) || {}).id; L.push({ id: 'c' + uid(), pid: p, aid: '', n: '', alt: '', u: l ? l.u : 'م2', p: 0 }); wbEditDraw(); const i = document.querySelectorAll('.wb-e [data-f="n"]'); i[i.length - 1].focus(); }
+function wbEditSave() {
+  wbEditRead(); const E = window._wbE; E.cols = E.cols.filter(c => c.n || c.p); if (E.cols.some(c => !c.n)) return toast('اكتب اسم الشغل', 'err'); if (!E.rows.length) return toast(E.kind === 'apt' ? 'اكتب أرقام الشقق' : 'اختار الأدوار', 'err');
+  snapshot(); const old = wbSaved(E.proj, E.kind), W = DB.settings.wb = DB.settings.wb || {}; (W[E.proj] = W[E.proj] || {})[E.kind] = { rows: E.rows, cols: E.cols, mark: old && old.mark || {} };
+  logAction('system', 'تعديل ' + (E.kind === 'apt' ? 'جدول الشقق ' : 'مراحل الأدوار ') + E.proj); save(); closeModal(); render(); toast('اتحفظ ✓', 'ok');
+}
+function wbReset() { const E = window._wbE; askYesNo('ترجّعه تلقائي؟', 'الجدول هيتعمل من البنود المتسجلة، والأعمدة والعلامات اللي عدّلتها بإيدك هتتشال. البنود نفسها مابتتلمسش.', () => { snapshot(); delete DB.settings.wb[E.proj][E.kind]; save(); closeModal(); render(); }, 'أيوه'); }
+
+/* ================= دفتر الساعات (hr — ٢٥ ديسمبر) =================
+   DB.hours = [{id,pid,aid,date,from,to,h,rate,eq,what,itemId}] — كل يوم سطر، وبعدين يتجمعوا في بند واحد (itemId).
+   الساعات مابتدخلش في الرصيد غير لما تتجمع في بند. لو البند اتمسح الأيام بترجع «لسه ماتجمعتش» لوحدها. نفس الكود في اللاب والموبايل. */
+const hrList = () => DB.hours || (DB.hours = []);
+function normalizeHour(x) { x = x || {}; return { id: x.id || uid(), pid: x.pid || '', aid: x.aid || '', date: x.date || '', from: x.from || '', to: x.to || '', h: num(x.h), rate: num(x.rate), eq: String(x.eq || '').trim(), what: String(x.what || '').trim(), itemId: x.itemId || '' }; }
+const hrMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const hrDiff = (f, t) => { const a = hrMin(f), b = hrMin(t); return a === null || b === null ? 0 : Math.round(((b - a + 1440) % 1440) / 60 * 100) / 100; };
+const hrT = t => { const m = hrMin(t); if (m === null) return ''; const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' ص' : ' م'); };
+const HR_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const hrDay = d => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? '' : HR_DAYS[x.getDay()]; };
+const hrAmt = L => Math.round(L.reduce((s, x) => s + x.h * x.rate, 0) * 100) / 100, hrSum = L => Math.round(L.reduce((s, x) => s + x.h, 0) * 100) / 100;
+const hrSort = L => L.slice().sort((a, b) => (a.date + a.from).localeCompare(b.date + b.from));
+function hrItems() { const m = new Map(); DB.parties.forEach(p => p.accounts.forEach(a => a.items.forEach(i => m.set(i.id, { p, a, i })))); return m; }
+function hrOpen(pid, aid) { const M = hrItems(); return hrSort(hrList().filter(x => !(x.itemId && M.has(x.itemId)) && (!pid || x.pid === pid) && (!aid || x.aid === aid))); }
+function hrGroups() { const G = []; hrOpen().forEach(x => { const p = findParty(x.pid), a = p && findAcc(p, x.aid); if (!a) return; let g = G.find(y => y.a === a); if (!g) G.push(g = { p, a, L: [] }); g.L.push(x); }); return G; }
+const hrRow = (x, act) => `<div class="hr-r" ${act ? `onclick="openHour('${x.id}')"` : ''}><div class="hr-d"><b>${hrDay(x.date)}</b><small>${dsp(x.date)}</small></div><div class="hr-m"><b>${esc([x.eq, x.what].filter(Boolean).join(' — ') || 'ساعات')}</b><small>${x.from && x.to ? 'من ' + hrT(x.from) + ' لـ ' + hrT(x.to) : 'العدد مكتوب بالإيد'}</small></div><div class="hr-v"><b>${fmt2(x.h)} س</b><small>${fmt2(x.h * x.rate)}</small></div></div>`;
+function viewHours() {
+  const G = hrGroups(), M = hrItems(), B = {}; hrList().forEach(x => { if (x.itemId && M.has(x.itemId)) (B[x.itemId] = B[x.itemId] || []).push(x); });
+  const done = Object.keys(B).map(k => Object.assign({ L: hrSort(B[k]) }, M.get(k))).sort((x, y) => (y.i.date || '').localeCompare(x.i.date || '')), orphan = hrOpen().filter(x => { const p = findParty(x.pid); return !(p && findAcc(p, x.aid)); });
+  const head = wbMob() ? `<button class="m2btn item full" onclick="openHour()">⏱ سجّل ساعات النهارده</button>` : `<div class="topbar"><div><h1 class="page">⏱ دفتر الساعات</h1><p class="sub">سجّل كل يوم من الساعة كام لكام، وآخر الأسبوع اجمعهم في بند واحد وابعت له التفصيل</p></div><div class="spacer"></div><button class="btn gold no-print" onclick="openHour()">+ سجّل ساعات</button></div>`;
+  return head + (G.length ? G.map(({ p, a, L }) => `<div class="card hr-c"><div class="hr-h"><div><b>${esc(p.name)}</b><small>${esc(a.name)} · ${esc(accProject(a))}</small></div><div class="hr-t"><b>${fmt2(hrSum(L))} ساعة</b><small>${fmt2(hrAmt(L))} ج.م</small></div></div>
+      ${L.map(x => hrRow(x, 1)).join('')}
+      <div class="hr-f no-print"><button class="btn navy" onclick="hrPost('${p.id}','${a.id}')">✓ اجمعهم في بند</button><button class="btn" onclick="hrWa('${p.id}','${a.id}')">📱 واتساب</button><button class="btn" onclick="openHour('','${p.id}','${a.id}')">+ يوم</button></div></div>`).join('')
+    : `<div class="card"><div class="empty"><div class="big">⏱</div>مفيش ساعات مستنية تتجمع${done.length ? '' : '<br><small>سجّل أول يوم: المقاول والمعدة ومن الساعة كام لكام</small>'}</div></div>`)
+    + (orphan.length ? `<div class="note">${orphan.length} يوم حسابهم اتمسح: ${orphan.map(x => `<a href="javascript:void 0" onclick="openHour('${x.id}')">${dsp(x.date)} — ${fmt2(x.h)} ساعة</a>`).join('، ')}</div>` : '')
+    + (done.length ? `<div class="hr-o">اتجمعوا في بنود</div><div class="card">${done.slice(0, 20).map(({ p, a, i, L }) => `<div class="hr-r"><div class="hr-m" onclick="go('party','${p.id}','${a.id}')"><b>${esc(p.name)} — ${esc(i.desc)}</b><small>${esc(a.name)} · ${L.length} يوم · ${i.date ? dsp(i.date) : ''}</small></div><div class="hr-v"><b>${fmt2(hrSum(L))} س</b><small>${fmt2(i.amount)}</small></div><button class="btn sm no-print" onclick="hrWa('${p.id}','${a.id}','${i.id}')">📱</button></div>`).join('')}</div>` : '');
+}
+/* آخر قيم: من الدفتر، وإلا من بنود الساعات القديمة */
+function hrLast(pid, eq) {
+  const L = hrList().filter(x => (!pid || x.pid === pid) && (!eq || acNorm(x.eq) === acNorm(eq))); if (L.length) return L[L.length - 1];
+  let b = null; DB.parties.forEach(p => { if (pid ? p.id !== pid : p.type !== 'contractor') return; p.accounts.forEach(a => { if (!a.refOnly) a.items.forEach(i => { if (i.unit === 'ساعة' && num(i.price) > 0 && (!eq || acNorm(i.desc).indexOf(acNorm(eq)) > -1) && (!b || (i.date || '') >= b.date)) b = { pid: p.id, aid: a.id, rate: num(i.price), eq: '', date: i.date || '', from: '' }; }); }); }); return b;
+}
+function hrParties() { const H = [], R = []; DB.parties.forEach(p => { if (isCarry(p)) return; const h = p.accounts.some(a => a.items.some(i => i.unit === 'ساعة')) || hrList().some(x => x.pid === p.id); if (h) H.push(p); else if (p.type === 'contractor') R.push(p); }); return { H, R }; }
+function hrAccOpts(pid, aid) { const p = findParty(pid); return p ? p.accounts.filter(a => !a.refOnly && (!a.settled || a.id === aid)).map(a => `<option value="${a.id}" ${a.id === aid ? 'selected' : ''}>${esc(a.name)} — ${esc(accProject(a))}</option>`).join('') : ''; }
+function openHour(id, pid, aid) {
+  const x = id ? hrList().find(z => z.id === id) : null; if (id && !x) return;
+  if (x && x.itemId && hrItems().has(x.itemId)) return toast('اليوم ده اتجمع في بند — عدّل البند نفسه، أو امسحه والأيام ترجع', 'err');
+  const l = x || hrLast(pid) || {}, P = pid || l.pid || '', A = x ? x.aid : aid || (l.pid === P ? l.aid : ''), g = hrParties(), o = p => `<option value="${p.id}" ${p.id === P ? 'selected' : ''}>${esc(p.name)}</option>`;
+  const eqs = [...new Set(hrList().map(z => z.eq).filter(Boolean).concat(['لودر صغير', 'لودر كبير', 'حفار', 'دكاك', 'ونش']))], ws = [...new Set(hrList().map(z => z.what).filter(Boolean).concat([...hrItems().values()].filter(z => z.i.unit === 'ساعة').map(z => z.i.desc)))].slice(0, 40);
+  modal(x ? 'تعديل ساعات' : 'تسجيل ساعات', `
+    <div class="grid2"><div class="f"><label>المقاول</label><select id="hrP" onchange="hrPty()"><option value="">— اختار —</option>${g.H.length ? `<optgroup label="بيتحاسبوا بالساعة">${g.H.map(o).join('')}</optgroup>` : ''}<optgroup label="باقي المقاولين">${g.R.map(o).join('')}</optgroup></select></div>
+      <div class="f"><label>الحساب</label><select id="hrA">${hrAccOpts(P, A)}</select></div></div>
+    <div class="grid2"><div class="f"><label>التاريخ</label><input id="hrD" data-date value="${dsp(x ? x.date : todayISO())}"></div>
+      <div class="f"><label>المعدة</label><input id="hrE" list="hrEL" value="${esc(l.eq || '')}" placeholder="لودر صغير" oninput="hrEq()"><datalist id="hrEL">${eqs.map(e => `<option>${esc(e)}</option>`).join('')}</datalist></div></div>
+    <div class="grid2"><div class="f"><label>من الساعة</label><input id="hrF" type="time" value="${esc(l.from || '')}" oninput="hrCalc(1)"></div><div class="f"><label>لحد الساعة</label><input id="hrT2" type="time" value="${esc(x ? x.to : '')}" oninput="hrCalc(1)"></div></div>
+    <div class="grid2"><div class="f"><label>عدد الساعات</label><input id="hrH" data-money inputmode="decimal" value="${x ? fmtMoney(x.h) : ''}" placeholder="بيتحسب لوحده" oninput="hrCalc()"></div>
+      <div class="f"><label>سعر الساعة</label><input id="hrR" data-money inputmode="decimal" value="${l.rate ? fmtMoney(l.rate) : ''}" oninput="this._u=1;hrCalc()"></div></div>
+    <div class="f"><label>الشغل</label><input id="hrW" list="hrWL" value="${esc(x ? x.what : '')}" placeholder="حيبة، نقل رمل…"><datalist id="hrWL">${ws.map(e => `<option>${esc(e)}</option>`).join('')}</datalist></div>
+    <div class="wb-sum" id="hrS"></div>`,
+    `<button class="btn gold" onclick="saveHour('${id || ''}')">حفظ</button>${x ? `<button class="btn danger" onclick="delHour('${id}')">مسح</button>` : ''}<button class="btn" onclick="closeModal()">إلغاء</button>`);
+  hrCalc();
+}
+function hrPty() { const p = sval('hrP'), l = hrLast(p); $('#hrA').innerHTML = hrAccOpts(p, l && l.pid === p ? l.aid : ''); if (l && l.eq) $('#hrE').value = l.eq; const r = $('#hrR'); if (!r._u) r.value = l && l.rate ? fmtMoney(l.rate) : ''; hrCalc(); }
+function hrEq() { const e = sval('hrE'), r = $('#hrR'), l = e && hrLast(sval('hrP'), e); if (l && l.rate && !r._u) { r.value = fmtMoney(l.rate); hrCalc(); } }
+function hrCalc(t) { if (t) { const d = hrDiff(sval('hrF'), sval('hrT2')); if (d) $('#hrH').value = fmtMoney(d); } const h = mval('hrH'), r = mval('hrR'); $('#hrS').innerHTML = h > 0 ? `<span>${fmt2(h)} ساعة × ${fmt2(r)}</span><b class="num">${fmt2(h * r)} ج.م</b>` : '<span>اكتب من الساعة كام لكام</span>'; }
+function saveHour(id) {
+  const d = normalizeHour({ id: id || uid(), pid: sval('hrP'), aid: sval('hrA'), date: dval('hrD'), from: sval('hrF'), to: sval('hrT2'), h: mval('hrH'), rate: mval('hrR'), eq: sval('hrE'), what: sval('hrW') });
+  if (!d.pid) return toast('اختار المقاول', 'err'); if (!d.aid) return toast('المقاول ده مالوش حساب مفتوح', 'err'); if (!d.date) return toast('اكتب التاريخ', 'err'); if (!(d.h > 0)) return toast('اكتب عدد الساعات', 'err'); if (d.h > 24) return toast('أكتر من 24 ساعة في اليوم؟ راجع العدد', 'err'); if (!(d.rate > 0)) return toast('اكتب سعر الساعة', 'err');
+  if (hrDiff(d.from, d.to) !== d.h) d.from = d.to = '';       // العدد متعدل بالإيد: من/لـ مابقوش مظبوطين
+  const p = findParty(d.pid), ov = (y) => { const a = hrMin(d.from), b = a === null ? null : a + d.h * 60, c = hrMin(y.from), e = c === null ? null : c + y.h * 60; return a === null || c === null ? Math.abs(y.h - d.h) < 0.01 : a < e && c < b; };
+  if (dupAsk('hour|' + [d.pid, d.date, d.eq, d.from, d.h].join('|'), 'فيه ساعات متسجلة لـ <b>' + esc(p.name) + '</b> في نفس اليوم والوقت:', hrList().filter(y => y.id !== d.id && y.pid === d.pid && y.date === d.date && acNorm(y.eq) === acNorm(d.eq) && ov(y)).map(y => ({ t: fmt2(y.h) + ' ساعة ' + (y.eq || ''), s: y.from ? 'من ' + hrT(y.from) + ' لـ ' + hrT(y.to) : dsp(y.date) })), () => saveHour(id))) return;
+  snapshot(); const L = hrList(), k = L.findIndex(y => y.id === d.id); if (k > -1) L[k] = d; else L.push(d);
+  logAction('item', (k > -1 ? 'تعديل ساعات: ' : 'ساعات: ') + p.name + ' — ' + dsp(d.date) + ' — ' + fmt2(d.h) + ' ساعة'); save(); closeModal(); render(); toast('اتسجل ' + fmt2(d.h) + ' ساعة ✓', 'ok');
+}
+function delHour(id) { askYesNo('مسح اليوم؟', 'هيتمسح من دفتر الساعات.', () => { const x = hrList().find(y => y.id === id); if (!x) return; snapshot(); toTrash('item', 'ساعات: ' + ((findParty(x.pid) || {}).name || '') + ' — ' + dsp(x.date) + ' — ' + fmt2(x.h) + ' ساعة', { hour: x }); DB.hours = hrList().filter(y => y.id !== id); save(); closeModal(); render(); toast('اتمسح ✓', 'ok'); }, 'أيوه، امسح', true); }
+const hrRng = L => { const S = hrSort(L), a = S[0].date, b = S[S.length - 1].date, s = d => dsp(d).slice(0, 5); return a === b ? 'يوم ' + s(a) : 'من ' + s(a) + ' لـ ' + s(b); };
+/* كل معدة وسعر = بند */
+function hrPlan(L) { const G = []; L.forEach(x => { let g = G.find(y => acNorm(y.eq) === acNorm(x.eq) && y.rate === x.rate); if (!g) G.push(g = { eq: x.eq, rate: x.rate, L: [] }); g.L.push(x); }); return G.map(g => { const w = [...new Set(g.L.map(x => x.what).filter(Boolean))]; return Object.assign(g, { h: hrSum(g.L), desc: [g.eq || 'ساعات شغل', w.length && w.length < 4 ? w.join(' و') : ''].filter(Boolean).join(' — ') + ' (' + hrRng(g.L) + ')' }); }); }
+function hrPost(pid, aid) {
+  const p = findParty(pid), a = findAcc(p, aid), L = hrOpen(pid, aid); if (!L.length) return;
+  modal('اجمع الساعات في بند — ' + p.name, `<div class="note" style="margin-bottom:10px">حساب <b>${esc(a.name)}</b> — شيل علامة أي يوم مش عايزه دلوقتي</div>
+    <div class="hr-pick">${L.map(x => `<label><input type="checkbox" class="hr-k" value="${x.id}" checked onchange="hrPrev('${pid}','${aid}')"><span>${hrDay(x.date)} ${dsp(x.date)}<small>${esc([x.eq, x.what].filter(Boolean).join(' — '))}${x.from ? ' · ' + hrT(x.from) + ' ← ' + hrT(x.to) : ''}</small></span><b class="num">${fmt2(x.h)} × ${fmt2(x.rate)}</b></label>`).join('')}</div>
+    <div class="f" style="margin-top:12px"><label>تاريخ البند</label><input id="hrPD" data-date value="${dsp(L[L.length - 1].date)}"></div><div id="hrPv"></div>`,
+    `<button class="btn gold" onclick="hrPostSave('${pid}','${aid}')">سجّل البند</button><button class="btn" onclick="closeModal()">إلغاء</button>`);
+  hrPrev(pid, aid);
+}
+const hrPicked = () => { const S = new Set([...document.querySelectorAll('.hr-k:checked')].map(e => e.value)); return hrSort(hrList().filter(x => S.has(x.id))); };
+function hrPrev(pid, aid) {
+  const L = hrPicked(), G = hrPlan(L), a = findAcc(findParty(pid), aid), mine = new Set(hrList().map(x => x.itemId).filter(Boolean)), D = new Set(L.map(x => x.date)), old = a.items.filter(i => i.unit === 'ساعة' && D.has(i.date) && !mine.has(i.id));
+  $('#hrPv').innerHTML = G.map(g => `<div class="wb-sum"><span>${esc(g.desc)}</span><b class="num">${fmt2(g.h)} × ${fmt2(g.rate)} = ${fmt2(g.h * g.rate)}</b></div>`).join('') + (old.length ? `<div class="note" style="margin-top:9px;border-color:#F59E0B">⚠ فيه بنود ساعات متسجلة بإيدك في نفس الأيام: ${old.map(i => esc(i.desc) + ' ' + fmt2(i.qty) + ' ساعة يوم ' + dsp(i.date)).join('، ')} — اتأكد إنها مش هي نفسها.</div>` : '');
+}
+function hrPostSave(pid, aid) {
+  const p = findParty(pid), a = findAcc(p, aid), L = hrPicked(), date = dval('hrPD'); if (!L.length) return toast('علّم على يوم واحد على الأقل', 'err'); if (!date) return toast('اكتب التاريخ', 'err'); if (lockGuard(date)) return;
+  snapshot(); let n = 0, t = 0;
+  hrPlan(L).forEach(g => { const id = uid(), am = Math.round(g.h * g.rate * 100) / 100; a.items.push({ id, date, desc: g.desc, loc: '', proj: '', qty: g.h, unit: 'ساعة', price: g.rate, amount: am, pct: 100, photo: '', floor: '', extra: false, extraOk: false, extraRef: '', retention: 0, advanceDeduction: 0, deductions: 0, cumTo: 0 }); g.L.forEach(x => { x.itemId = id; }); n++; t += am; logAction('item', 'بند جديد من دفتر الساعات: ' + p.name + ' / ' + a.name + ' — ' + g.desc + ' — ' + fmt(am)); });
+  save(); closeModal(); render(); toast('اتسجل ' + (n > 1 ? n + ' بنود' : 'البند') + ' بـ ' + fmt(t) + ' ✓', 'ok');
+}
+function hrWa(pid, aid, itemId) {
+  const p = findParty(pid), a = findAcc(p, aid), L = itemId ? hrSort(hrList().filter(x => x.itemId === itemId)) : hrOpen(pid, aid); if (!L.length) return; const rates = [...new Set(L.map(x => x.rate))];
+  let s = '*' + CO.name + '*\n' + 'تفصيل ساعات: *' + p.name + '*\n' + a.name + ' — ' + hrRng(L) + '\n━━━━━━━━━━━━━━\n';
+  L.forEach(x => { s += '• ' + hrDay(x.date) + ' ' + dsp(x.date) + (x.from ? ': من ' + hrT(x.from) + ' لـ ' + hrT(x.to) : ':') + ' = *' + fmt2(x.h) + ' ساعة*' + ([x.eq, x.what].filter(Boolean).length ? ' (' + [x.eq, x.what].filter(Boolean).join(' — ') + ')' : '') + (rates.length > 1 ? ' × ' + fmt2(x.rate) : '') + '\n'; });
+  s += '━━━━━━━━━━━━━━\nالإجمالي: *' + fmt2(hrSum(L)) + ' ساعة*' + (rates.length === 1 ? ' × ' + fmt2(rates[0]) : '') + ' = *' + fmt2(hrAmt(L)) + ' ج.م*\n';
+  const raw = (p.phone || '').replace(/\D/g, ''), ph = raw ? (raw.startsWith('20') ? raw : raw.startsWith('0') ? '2' + raw : '20' + raw) : '';
+  modal('تفصيل الساعات واتساب — ' + p.name, `<textarea id="waTxt" rows="12" style="font-family:inherit">${esc(s)}</textarea>`, `<button class="btn gold" onclick="copyWa()">نسخ النص</button><a class="btn navy" href="https://wa.me/${ph}?text=${encodeURIComponent(s)}" target="_blank" rel="noopener" onclick="closeModal()">فتح واتساب</a><button class="btn" onclick="closeModal()">إغلاق</button>`, true);
+}
+/* سطر في صفحة الحساب: ساعات لسه ماتجمعتش */
+function hrStrip(p, a) { const L = hrOpen(p.id, a.id); return L.length ? `<div class="hr-s no-print" onclick="go('hours')">⏱ <b>${fmt2(hrSum(L))} ساعة</b> في الدفتر لسه ماتجمعتش في بند (${fmt2(hrAmt(L))} ج.م) — مش محسوبة في الرصيد <span>افتح الدفتر ‹</span></div>` : ''; }
+
+
+NAVS.push({ k: 'wb', t: 'المراحل والشقق', i: '▦' }, { k: 'hours', t: 'دفتر الساعات', i: '⏱' });
+VIEWS.wb = () => viewWb();
+VIEWS.hours = () => viewHours();
+
+/* ================= زرار «كرّر» ================= */
+function m2Rep(e, pid, aid, id) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const p = findParty(pid), a = findAcc(p, aid), s = a && a.items.find(x => x.id === id); if (!s) return;
+  if (lockGuard(todayISO())) return;
+  const run = () => {
+    const c = JSON.parse(JSON.stringify(s)); Object.assign(c, { id: uid(), date: todayISO(), link: '', photo: '' }); ['mir', 'mirLine', 'invId', 'inv', 'invVat', 'invMade', 'eq', 'eqLog'].forEach(k => delete c[k]);
+    snapshot(); a.items.push(c); save(); render();
+    const r = $('#toastRoot'); r.innerHTML = `<div class="toast ok m2rt"><span>✓ «${esc(c.desc)}» اتسجل بتاريخ النهارده — ${fmt2(c.amount)}</span><button onclick="m2Unrep('${pid}','${aid}','${c.id}')">تراجع</button></div>`;
+    clearTimeout(toast._t); toast._t = setTimeout(() => r.innerHTML = '', 7000);
+  };
+  const today = a.items.filter(x => x.date === todayISO() && acNorm(x.desc) === acNorm(s.desc) && Math.abs(num(x.amount) - num(s.amount)) < 0.5);
+  if (today.length && dupAsk('rep|' + id + '|' + today.length, '«<b>' + esc(s.desc) + '</b>» متسجل بتاريخ النهارده فعلًا:', today.map(x => ({ t: x.desc + ' — ' + fmt2(x.amount), s: a.name })), run)) return;
+  if (!today.length && wbAsk(p, a, s.desc, s.floor, s.proj, run)) return;
+  run();
+}
+function m2Unrep(pid, aid, id) { const a = findAcc(findParty(pid), aid); if (!a) return; snapshot(); a.items = a.items.filter(x => x.id !== id); save(); render(); toast('اترجع ✓', 'ok'); }
 
 /* كشف الحساب PDF — نفس كشف اللاب */
 function m2Stmt(pid, aid) {
