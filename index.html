@@ -7603,7 +7603,7 @@ function openBatchPay(pid, aid, fix) {
   MP = { n: 0, one: one ? { pid, aid } : null, pre: { pid: pid || '', aid: aid || '' }, d0: todayISO(), m0: mpLast(), fl: one ? accFloors(a) : [],
     opts: ['contractor', 'supplier'].map(t => { const L = list.filter(x => (x.p.type === 'supplier') === (t === 'supplier')); return L.length ? `<optgroup label="${t === 'supplier' ? 'الموردين' : 'المقاولين'}">${L.map(x => `<option value="${x.p.id}">${esc(x.p.name)}${Math.abs(x.rem) > 0.5 ? ' — ' + balState(x.rem).txt + ' ' + fmt(Math.abs(x.rem)) : ''}</option>`).join('')}</optgroup>` : ''; }).join('') };
   const C = one ? [] : [['p', 'المقاول / المورد'], ['a', 'الحساب']];
-  modal(one ? 'سداد جماعي — ' + a.name : '💸 سداد لكذا حساب مرة واحدة', `
+  modal(one ? 'سداد جماعي — ' + a.name : '💸 دفعة سدادات — مقاولين وموردين', `
     <div class="mp-t">كل سطر سداد لوحده. أي خانة تسيبها فاضية${one ? '' : ' (الاسم، التاريخ، الطريقة)'} بتاخد اللي في السطر اللي فوقها.</div>
     ${MP.fl.length ? `<datalist id="mpFlL">${MP.fl.map(f => `<option>${esc(f)}</option>`).join('')}</datalist>` : ''}
     <div class="mp-w ${one ? 'one' : ''}"><div class="mp-h"><i></i>${C.concat([['v', 'المبلغ'], ['d', 'التاريخ'], ['m', 'طريقة الدفع'], ['k', 'النوع'], ['r', 'اتسلمها مين'], ['n', 'البيان']]).map(x => `<b>${x[1]}</b>`).join('')}<i></i></div><div id="mpBody"></div></div>
@@ -12817,7 +12817,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-26-m8';
+const MOB_VER = '2026-12-26-m9';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -13980,7 +13980,7 @@ function m2Add() {
       ${row('💸', 'g', 'سداد', 'دفعت فلوس لمقاول أو مورد', 'm2PickPay()')}
       ${row('🧱', 'y', 'بند مقاول', 'شغل اتعمل — وتقدر تسجّل الدفع معاه', 'openWork()')}
       ${row('🛒', 'b', 'مشترى من مورد', 'توريد أو فاتورة — وتقدر تسجّل الدفع معاه', 'openPurchase()')}
-      ${typeof openBatchPay === 'function' ? row('🧾', 'p', 'سداد لكذا حساب', 'سدادات لأكتر من مقاول ومورد مرة واحدة', 'openBatchPay()') : ''}
+      ${typeof openBatchPay === 'function' ? row('🧾', 'p', 'دفعة سدادات', 'سدادات لأكتر من مقاول ومورد مرة واحدة', 'openBatchPay()') : ''}
     </div>`);
 }
 /* سداد: اختار الطرف ← (لو ليه كذا حساب) اختار الحساب ← فورم السداد */
