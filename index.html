@@ -801,6 +801,19 @@ table.wb-e td{padding:4px}table.wb-e input,table.wb-e select{padding:7px 9px;min
 .hr-h,.hr-r,.hr-f{padding-inline:13px}.hr-d{flex-basis:78px}.hr-f .btn{flex:1;justify-content:center}
 .m2wb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 
+/* ===== سدادات كتير مرة واحدة ===== */
+.modal.wide.mp-m{max-width:1180px}.mp-t{font-size:13px;color:var(--mut);margin-bottom:10px}.mp-w{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mp-h,.mp-r{display:grid;grid-template-columns:22px minmax(0,1.45fr) minmax(0,1.45fr) 104px 104px 112px 96px minmax(0,1fr) minmax(0,1.15fr) 28px;gap:6px;align-items:start;padding:6px 8px}.mp-w.one :is(.mp-h,.mp-r){grid-template-columns:22px 120px 110px 120px 104px minmax(0,1fr) minmax(0,1.2fr) 28px}
+.mp-h{background:var(--navy);color:#fff;font-size:12.5px;padding-block:8px;text-align:center}#mpBody{max-height:44vh;overflow:auto}.mp-r{border-top:1px solid var(--line)}.mp-r:first-child{border-top:0}.mp-r.dim{opacity:.72}.mp-r:focus-within{background:var(--gold-soft);opacity:1}html.dark .mp-r:focus-within{background:#2A2410}
+.mp-no{font-size:12px;color:var(--mut);font-weight:700;line-height:36px;text-align:center}.mp-c{display:block;min-width:0;margin:0}.mp-c>span{display:none}.mp-c input,.mp-c select{width:100%;min-width:0;padding:7px 8px;font-size:13px;height:36px}.mp-q{margin-top:5px}.mp-x{border:0;background:none;color:var(--mut);cursor:pointer;height:36px;font-size:14px;border-radius:8px}.mp-x:hover{color:var(--red);background:#FEF2F2}.mp-more{display:none}.mp-add{margin-top:9px}
+.mp-g{gap:12px}.mp-g em{font-style:normal;color:var(--mut);font-size:12px;margin-inline-start:7px}.mp-g>span:last-child{white-space:nowrap}
+@media(min-width:761px) and (max-width:1080px){.mp-h{display:none}.mp-r{grid-template-columns:22px repeat(4,minmax(0,1fr)) 28px}.mp-c>span{display:block;font-size:11px;color:var(--mut);margin-bottom:2px}.mp-r .c-m,.mp-r .c-k,.mp-r .c-r,.mp-r .c-n{grid-row:2}.mp-r .c-m{grid-column:2}.mp-r .c-k{grid-column:3}.mp-r .c-r{grid-column:4}.mp-r .c-n{grid-column:5}.mp-x{grid-row:1;grid-column:6}.mp-no{line-height:normal;padding-top:24px}}
+@media(max-width:760px){.mp-w{border:0;border-radius:0;overflow:visible}.mp-h{display:none}#mpBody{max-height:none;overflow:visible}
+  .mp-r,.mp-w.one .mp-r{grid-template-columns:1fr 1fr;gap:10px;padding:34px 12px 12px;border:1px solid var(--line) !important;border-radius:16px;margin-bottom:12px;position:relative;background:#fff}.mp-r.dim{opacity:1}.mp-r:focus-within{background:#fff;border-color:var(--gold) !important}
+  .mp-no{position:absolute;top:8px;right:14px;line-height:20px;font-size:13px;color:var(--navy)}.mp-no::before{content:'سداد '}.mp-x{position:absolute;top:2px;left:4px;width:40px;height:34px}.mp-c>span{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:var(--mut)}
+  .modal .mp-c input,.modal .mp-c select{height:46px;min-height:46px;font-size:16px;padding-inline:11px}.mp-r:not(.full) :is(.c-r,.c-n,.c-f){display:none}.mp-more{display:block;grid-column:1/-1;border:0;background:none;color:var(--navy);font:inherit;font-size:13.5px;font-weight:700;padding:4px;text-align:start}.mp-r.full .mp-more{display:none}
+  .mp-add{width:100%;justify-content:center;height:46px;border-radius:14px;margin-top:0}.mp-g{align-items:flex-start}.mp-g em{display:block;margin:2px 0 0}.mp-g>span:last-child{text-align:left}}
+
 /* البحث والفلاتر */
 .m2search{position:sticky;top:calc(var(--barh) + var(--safeT));z-index:20;background:var(--bg);margin:-14px -14px 0;padding:12px 14px 8px}
 .m2search .in{position:relative}
@@ -1047,7 +1060,8 @@ const fmtMoney = n => { if (n === '' || n === null || n === undefined) return ''
 const fmt = n => num(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const fmt2 = n => { const v = num(n); return v.toLocaleString('en-US', { maximumFractionDigits: Math.abs(v % 1) > 0.004 ? 2 : 0 }); };
 const eg = n => fmt2(n) + ' <span class="cur">ج.م</span>';
-const todayISO = () => new Date().toISOString().slice(0, 10);
+/* بتوقيت الجهاز — كان بتوقيت جرينتش فبعد نص الليل بيكتب تاريخ امبارح */
+const todayISO = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
 const uid = () => 'x' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const daysBetween = (a, b) => Math.round((new Date((b || todayISO()) + 'T00:00:00') - new Date((a || todayISO()) + 'T00:00:00')) / 86400000);
 
@@ -4315,7 +4329,7 @@ function viewAudit() {
   if (UI.tab !== 'all') log = log.filter(x => x.type === UI.tab);
   if (q) log = log.filter(x => (x.text + ' ' + (AUDIT_TYPES[x.type] || '')).includes(q));
   const types = [...new Set((DB.audit || []).map(x => x.type))];
-  const today = (DB.audit || []).filter(x => x.at.slice(0, 10) === todayISO()).length;
+  const today = (DB.audit || []).filter(x => tgDay(new Date(x.at)) === todayISO()).length;
   return `
   <div class="topbar">
     <div><h1 class="page">سجل التعديلات</h1><p class="sub">${(DB.audit || []).length} حركة مسجّلة · ${today} النهاردة</p></div>
@@ -7091,7 +7105,7 @@ window.addEventListener('scroll', () => { if (AC.sug && AC.el) acShow(AC.el); },
 window.addEventListener('resize', acHide);
 
 /* ================= إدخال ذكي ================= */
-function wireInputs(root) {
+function wireInputs(root, noFocus) {
   root.querySelectorAll('input[data-money]').forEach(el => {
     el.setAttribute('dir', 'ltr'); el.setAttribute('inputmode', 'decimal');
     if (!el.placeholder) el.placeholder = '0.00 — أو ابدأ بـ = لكتابة معادلة';
@@ -7133,7 +7147,7 @@ function wireInputs(root) {
     });
     el.addEventListener('blur', () => { const iso = parseFlexibleDate(el.value); if (iso) el.value = dsp(iso); });
   });
-  const first = root.querySelector('input,select,textarea'); if (first) setTimeout(() => first.focus(), 40);
+  const first = noFocus ? null : root.querySelector('input,select,textarea'); if (first) setTimeout(() => first.focus(), 40);
 }
 const mval = id => num(($('#' + id) || {}).value);
 const dval = id => parseFlexibleDate((($('#' + id) || {}).value) || '');
@@ -7573,124 +7587,129 @@ function savePurchase() {
   toast('المشترى اتسجل في مشروع ' + proj + paidMsg + ' ✓', 'ok');
 }
 
-/* ================= صرفية اليوم =================
-   سدادات لأكتر من مقاول/مورد في نفس اليوم ومن نفس الخزنة — حفظة واحدة.
-   كل سطر بيتحفظ كسداد عادي في حسابه، زي ما لو سجلته من نافذة السداد. */
+/* ================= سدادات كتير مرة واحدة =================
+   كل سطر سداد لوحده: لمين، أنهي حساب، بكام، بتاريخ إيه، وإزاي. الخانة الفاضية بتاخد اللي في السطر اللي فوقها.
+   openBatchPay() = لأي حسابات. openBatchPay(طرف, حساب, true) = كلهم لنفس الحساب (الموبايل). */
 function batchParties() {
   return DB.parties.filter(p => p.accounts.some(a => !a.refOnly))
     .map(p => ({ p, rem: partyTotals(p).rem }))
     .sort((x, y) => y.rem - x.rem);
 }
-function openBatchPay() {
-  const list = batchParties();
-  if (!list.length) return toast('مفيش مقاولين أو موردين متسجلين', 'err');
-  window._bpList = list;
-  window._bpRows = 0;
-  modal('صرفية اليوم', `
-    <div class="note">سجّل سدادات اليوم لأكتر من واحد مرة واحدة. التاريخ والخزنة وطريقة الدفع بتتكتب مرة واحدة فوق،
-      وكل سطر بيروح لحسابه. البرنامج هينبهك لو سطر شكله مكرر.</div>
-    <div class="grid3">
-      <div class="f"><label>تاريخ الصرف</label><input id="bpDate" data-date value="${dsp(todayISO())}"></div>
-      <div class="f"><label>طريقة الدفع</label><input id="bpMethod" list="bpMeth" value="نقدي باليد" oninput="bpSyncTre()">
-        <datalist id="bpMeth">${METHODS.map(m => `<option>${m}</option>`).join('')}</datalist></div>
-      <div class="f"><label>الخزنة</label><select id="bpTre">${TREASURIES.map(t => `<option>${t}</option>`).join('')}</select></div>
-    </div>
-    <div class="tbl-wrap" style="max-height:46vh;border:1px solid var(--line);border-radius:10px">
-      <table><thead><tr>
-        <th style="width:34%">المقاول / المورد</th><th style="width:28%">الحساب</th>
-        <th style="width:18%">المبلغ</th><th>بيان</th><th style="width:34px"></th></tr></thead>
-        <tbody id="bpBody"></tbody></table>
-    </div>
-    <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
-      <button type="button" class="btn sm" onclick="bpAddRow()">+ سطر</button>
-      <div class="spacer" style="flex:1"></div>
-      <div id="bpTot" style="font-weight:800;font-size:16px;color:var(--navy)"></div>
-    </div>
-    <div id="bpWarn" style="margin-top:8px"></div>`,
-    `<button class="btn gold" onclick="saveBatchPay()">احفظ الصرفية كلها</button>
-     <button class="btn" onclick="closeModal()">إلغاء</button>`, true);
-  for (let i = 0; i < 4; i++) bpAddRow();
-  bpCalc();
+let MP = null;
+const mpLast = () => { try { const m = localStorage.getItem('tantawy_paym'); return METHOD_STD.indexOf(m) > -1 && m !== 'مختلط' ? m : 'انستاباي'; } catch (e) { return 'انستاباي'; } };
+function openBatchPay(pid, aid, fix) {
+  const list = batchParties(); if (!list.length) return toast('مفيش مقاولين أو موردين متسجلين', 'err');
+  const p = pid ? findParty(pid) : null, a = p && aid ? findAcc(p, aid) : null, one = !!(fix && a);
+  MP = { n: 0, one: one ? { pid, aid } : null, pre: { pid: pid || '', aid: aid || '' }, d0: todayISO(), m0: mpLast(), fl: one ? accFloors(a) : [],
+    opts: ['contractor', 'supplier'].map(t => { const L = list.filter(x => (x.p.type === 'supplier') === (t === 'supplier')); return L.length ? `<optgroup label="${t === 'supplier' ? 'الموردين' : 'المقاولين'}">${L.map(x => `<option value="${x.p.id}">${esc(x.p.name)}${Math.abs(x.rem) > 0.5 ? ' — ' + balState(x.rem).txt + ' ' + fmt(Math.abs(x.rem)) : ''}</option>`).join('')}</optgroup>` : ''; }).join('') };
+  const C = one ? [] : [['p', 'المقاول / المورد'], ['a', 'الحساب']];
+  modal(one ? 'سداد جماعي — ' + a.name : '💸 سداد لكذا حساب مرة واحدة', `
+    <div class="mp-t">كل سطر سداد لوحده. أي خانة تسيبها فاضية${one ? '' : ' (الاسم، التاريخ، الطريقة)'} بتاخد اللي في السطر اللي فوقها.</div>
+    ${MP.fl.length ? `<datalist id="mpFlL">${MP.fl.map(f => `<option>${esc(f)}</option>`).join('')}</datalist>` : ''}
+    <div class="mp-w ${one ? 'one' : ''}"><div class="mp-h"><i></i>${C.concat([['v', 'المبلغ'], ['d', 'التاريخ'], ['m', 'طريقة الدفع'], ['k', 'النوع'], ['r', 'اتسلمها مين'], ['n', 'البيان']]).map(x => `<b>${x[1]}</b>`).join('')}<i></i></div><div id="mpBody"></div></div>
+    <button type="button" class="btn sm mp-add" onclick="mpAdd(1)">+ سداد كمان</button>
+    <div id="mpWarn"></div><div class="calc-box" id="mpBox" style="margin-top:10px"></div>
+    ${typeof payerField === 'function' ? `<div style="margin-top:12px;max-width:420px">${payerField('mpPayer', '')}</div>` : ''}`,
+    `<button class="btn gold" id="mpSave" onclick="mpSaveAll()">احفظ</button><button class="btn" onclick="closeModal()">إلغاء</button>`, true);
+  const m = document.querySelector('#modalRoot .modal'); if (m) m.classList.add('mp-m');
+  mpAdd(window.innerWidth < 761 ? 2 : 5); mpCalc();
+  setTimeout(() => { const e = $(pid ? '#mpV0' : '#mpP0'); if (e && window.innerWidth > 760) e.focus(); }, 60);
 }
-function bpAddRow(pid) {
-  const i = window._bpRows++;
-  const list = window._bpList || [];
-  const opts = list.map(x => `<option value="${x.p.id}" ${pid === x.p.id ? 'selected' : ''}>${esc(x.p.name)}${Math.abs(x.rem) > 0.5 ? ' — ' + balState(x.rem).txt + ' ' + fmt(Math.abs(x.rem)) : ''}</option>`).join('');
-  const tb = $('#bpBody'); if (!tb) return;
-  tb.insertAdjacentHTML('beforeend', `<tr id="bpR${i}">
-    <td><select id="bpP${i}" onchange="bpAccs(${i});bpCalc()"><option value="">— اختار —</option>${opts}</select></td>
-    <td><select id="bpA${i}" onchange="bpCalc()"><option value="">—</option></select></td>
-    <td><input id="bpV${i}" class="money" data-money oninput="bpCalc()" placeholder="0"></td>
-    <td><input id="bpN${i}" placeholder="تحت حساب…"></td>
-    <td><button type="button" class="btn sm ghost" title="شيل السطر" onclick="bpDel(${i})">✕</button></td></tr>`);
-  const row = $('#bpR' + i);
-  if (row) wireInputs(row);          // الأرقام بالفواصل والمعادلات في السطر الجديد
-  if (pid) bpAccs(i);
-}
-function bpDel(i) { const r = $('#bpR' + i); if (r) r.remove(); bpCalc(); }
-function bpAccs(i) {
-  const pid = ($('#bpP' + i) || {}).value, sel = $('#bpA' + i);
-  if (!sel) return;
-  if (!pid) { sel.innerHTML = '<option value="">—</option>'; return; }
-  const p = findParty(pid);
-  const accs = p.accounts.filter(a => !a.refOnly)
-    .map(a => ({ a, rem: accRem(a) })).sort((x, y) => y.rem - x.rem);
-  sel.innerHTML = accs.map(x => `<option value="${x.a.id}">${esc(x.a.name)}${Math.abs(x.rem) > 0.5 ? ' — باقي ' + fmt(Math.abs(x.rem)) : x.a.settled ? ' — خالص' : ''}</option>`).join('')
-    || '<option value="">(مفيش حسابات)</option>';
-}
-function bpRows() {
-  const out = [];
-  for (let i = 0; i < window._bpRows; i++) {
-    if (!$('#bpR' + i)) continue;
-    const pid = ($('#bpP' + i) || {}).value, aid = ($('#bpA' + i) || {}).value, v = mval('bpV' + i);
-    if (!pid || !aid || !v) continue;
-    out.push({ i, pid, aid, amount: v, note: sval('bpN' + i) });
+function mpAdd(c) {
+  const tb = $('#mpBody'); if (!tb || !MP) return;
+  for (let z = 0; z < c; z++) {
+    const i = MP.n++, up = i > 0, one = MP.one, cell = (k, t, h) => `<label class="mp-c c-${k}"><span>${t}</span>${h}</label>`;
+    tb.insertAdjacentHTML('beforeend', `<div class="mp-r" id="mpR${i}"><div class="mp-no"></div>
+      ${one ? '' : cell('p', 'المقاول / المورد', `<select id="mpP${i}" onchange="mpAccs(${i});mpCalc()"><option value="">${up ? 'زي اللي فوق' : '— اختار —'}</option>${MP.opts}</select>`) + cell('a', 'الحساب', `<select id="mpA${i}" onchange="mpCalc()"><option value="">${up ? 'زي اللي فوق' : '—'}</option></select>`)}
+      ${cell('v', 'المبلغ', `<input id="mpV${i}" class="money" data-money data-live="mpCalc" placeholder="0" autocomplete="off">`)}
+      ${cell('d', 'التاريخ', `<input id="mpD${i}" data-date data-live="mpCalc" autocomplete="off" ${up ? '' : `value="${dsp(MP.d0)}"`}>`)}
+      ${cell('m', 'طريقة الدفع', `<select id="mpM${i}" onchange="mpCalc()">${up ? '<option value="">زي اللي فوق</option>' : ''}${METHOD_STD.filter(m => m !== 'مختلط').map(m => `<option ${!up && m === MP.m0 ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>`)}
+      ${cell('k', 'النوع', `<select id="mpK${i}" onchange="mpCalc()"><option value="pay">سداد</option><option value="advance">سلفة</option><option value="sched">مؤجل / شيك</option></select>`)}
+      <button type="button" class="mp-more" onclick="$('#mpR${i}').classList.add('full')">＋ المستلم والبيان</button>
+      ${cell('r', 'اتسلمها مين', `<input id="mpC${i}" list="mpCL${i}" oninput="mpCalc()" autocomplete="off"><datalist id="mpCL${i}"></datalist>`)}
+      ${cell('n', 'البيان', `<input id="mpN${i}" oninput="mpCalc()" autocomplete="off"><input id="mpQ${i}" class="mp-q" placeholder="رقم الشيك" autocomplete="off" style="display:none">`)}
+      ${one && MP.fl.length ? cell('f', 'الدور', `<input id="mpF${i}" list="mpFlL" autocomplete="off">`) : ''}
+      <button type="button" class="mp-x" title="شيل السطر" onclick="mpDel(${i})">✕</button></div>`);
+    if (!up && !one && MP.pre.pid) { $('#mpP0').value = MP.pre.pid; mpAccs(0, MP.pre.aid); }
+    wireInputs($('#mpR' + i), true);
   }
+  mpNo();
+}
+const mpIds = () => { const L = []; for (let i = 0; i < (MP ? MP.n : 0); i++) if ($('#mpR' + i)) L.push(i); return L; };
+function mpNo() { mpIds().forEach((i, k) => { $('#mpR' + i).querySelector('.mp-no').textContent = k + 1; }); }
+function mpDel(i) { const r = $('#mpR' + i); if (r) r.remove(); if (!mpIds().length) mpAdd(1); mpNo(); mpCalc(); }
+/* حساب واحد = بيتحدد لوحده. أكتر من حساب = المستخدم هو اللي يختار */
+function mpAccs(i, aid) {
+  const s = $('#mpA' + i), p = findParty(sval('mpP' + i)); if (!s) return;
+  if (!p) { s.innerHTML = `<option value="">${i ? 'زي اللي فوق' : '—'}</option>`; return; }
+  const L = p.accounts.filter(a => !a.refOnly).map(a => ({ a, r: accRem(a) })).sort((x, y) => (x.a.settled ? 1 : 0) - (y.a.settled ? 1 : 0) || y.r - x.r);
+  s.innerHTML = (L.length > 1 ? '<option value="">— أنهي حساب؟ —</option>' : '') + L.map(x => `<option value="${x.a.id}" ${x.a.id === aid ? 'selected' : ''}>${esc(x.a.name)}${Math.abs(x.r) > 0.5 ? ' — ' + balState(x.r).txt + ' ' + fmt(Math.abs(x.r)) : x.a.settled ? ' — خالص' : ''}</option>`).join('');
+}
+function mpRows() {
+  const out = [], up = { pid: '', aid: '', d: MP.d0, m: MP.m0 };
+  mpIds().forEach((i, k) => {
+    const P = MP.one ? MP.one.pid : sval('mpP' + i), dt = sval('mpD' + i), d = dval('mpD' + i), m = sval('mpM' + i), above = Object.assign({}, up);
+    if (MP.one) { up.pid = P; up.aid = MP.one.aid; } else if (P) { up.pid = P; up.aid = sval('mpA' + i); }
+    if (d) up.d = d; if (m) up.m = m;
+    const amount = mval('mpV' + i), kind = sval('mpK' + i) || 'pay', recv = sval('mpC' + i), note = sval('mpN' + i), used = !!(amount || recv || note || (k > 0 && !MP.one && P));
+    out.push({ i, k: k + 1, pid: up.pid, aid: up.aid, date: up.d, method: up.m, amount, kind, recv, note, cheque: kind === 'sched' || up.m === 'شيك' ? sval('mpQ' + i) : '', floor: sval('mpF' + i), badDate: !!dt && !d, above, used });
+  });
   return out;
 }
-function bpCalc() {
-  const rows = bpRows();
-  const tot = rows.reduce((s, r) => s + r.amount, 0);
-  const el = $('#bpTot');
-  if (el) el.innerHTML = rows.length ? 'إجمالي الصرفية: <span class="num">' + fmt2(tot) + '</span> ج.م · ' + rows.length + ' سطر' : '';
-  /* تنبيه التكرار جوه الشاشة نفسها */
-  const d = dval('bpDate') || todayISO();
-  const warn = [];
-  const seen = {};
-  rows.forEach(r => {
-    const k = r.pid + ':' + r.aid + ':' + Math.round(r.amount);
-    if (seen[k]) warn.push('سطرين بنفس المبلغ لنفس الحساب (' + esc(findParty(r.pid).name) + ')');
-    seen[k] = 1;
-    const dups = findDuplicates(r.pid, r.amount, d, null);
-    if (dups.length) warn.push('فيه سداد بـ ' + fmt(r.amount) + ' لـ ' + esc(findParty(r.pid).name) +
-      (dups[0].gap === 0 ? ' في نفس اليوم' : ' من ' + dups[0].gap + ' يوم') + ' (' + esc(dups[0].a.name) + ')');
+const mpCnt = n => n === 1 ? 'سداد واحد' : n === 2 ? 'سدادين' : n < 11 ? n + ' سدادات' : n + ' سداد';
+function mpCalc() {
+  if (!MP || !$('#mpBox')) return;
+  let R = mpRows();
+  const last = R[R.length - 1]; if (last && last.amount) { mpAdd(1); R = mpRows(); }        // آخر سطر اتملا → سطر جديد
+  R.forEach(r => {
+    const D = $('#mpD' + r.i), M = $('#mpM' + r.i), P = $('#mpP' + r.i), A = $('#mpA' + r.i), up = findParty(r.above.pid);
+    if (D) D.placeholder = r.k > 1 ? dsp(r.above.d) : 'التاريخ';
+    if (M && M.options[0].value === '') M.options[0].textContent = '↑ ' + r.above.m;
+    if (P && r.i && P.options[0].value === '') P.options[0].textContent = up ? '↑ ' + up.name : '— اختار —';
+    if (A && !sval('mpP' + r.i) && A.options[0]) { const z = up && findAcc(up, r.above.aid); A.options[0].textContent = z ? '↑ ' + z.name : '—'; }
+    const L = $('#mpCL' + r.i); if (L && L.dataset.p !== r.pid) { L.dataset.p = r.pid; L.innerHTML = r.pid ? knownReceivers(r.pid).slice(0, 30).map(x => `<option>${esc(x)}</option>`).join('') : ''; }
+    const q = $('#mpQ' + r.i); if (q) q.style.display = r.kind === 'sched' || r.method === 'شيك' ? '' : 'none';
+    $('#mpR' + r.i).classList.toggle('dim', r.k > 1 && !r.used); if (r.recv || r.note || r.kind === 'sched' || r.method === 'شيك') $('#mpR' + r.i).classList.add('full');
   });
-  const w = $('#bpWarn');
-  if (w) w.innerHTML = warn.length
-    ? `<div class="note" style="border-color:#FCA5A5;background:#FEF2F2;margin:0"><b>⚠ راجع دول قبل ما تحفظ:</b>
-       <div style="margin-top:4px;font-size:12.5px">${[...new Set(warn)].map(x => '• ' + x).join('<br>')}</div></div>` : '';
+  const L = R.filter(r => r.amount), G = new Map(), W = [];
+  L.forEach(r => {
+    const p = findParty(r.pid), a = p && findAcc(p, r.aid); if (!a) return;
+    const g = G.get(a.id) || { p, a, n: 0, pay: 0, adv: 0, sch: 0 }; g.n++; g[r.kind === 'sched' ? 'sch' : r.kind === 'advance' ? 'adv' : 'pay'] += r.amount; G.set(a.id, g);
+    if (r.kind !== 'sched') { const f = findDuplicates(p.id, r.amount, r.date)[0]; if (f) W.push('سطر ' + r.k + ': فيه سداد بـ ' + fmt2(r.amount) + ' لـ ' + esc(p.name) + ' يوم ' + dsp(f.y.date) + ' (' + esc(f.a.name) + ')'); }
+  });
+  $('#mpWarn').innerHTML = W.length ? `<div class="note" style="margin:10px 0 0;border-color:#FCA5A5;background:#FEF2F2"><b>⚠ راجع دول — ممكن يكونوا متسجلين قبل كده:</b><div style="margin-top:4px;font-size:12.5px">${W.map(x => '• ' + x).join('<br>')}</div></div>` : '';
+  const tot = L.reduce((s, r) => s + r.amount, 0);
+  $('#mpBox').innerHTML = `${[...G.values()].map(g => { const d = accDues(g.a), af = d === null ? null : accRem(g.a) - g.pay, b = af === null ? null : balState(af);
+    return `<div class="ln mp-g"><span><b>${esc(g.p.name)}</b> / ${esc(g.a.name)} <em>${mpCnt(g.n)}${g.adv ? ' · منهم سلف ' + fmt2(g.adv) : ''}${g.sch ? ' · منهم مؤجل ' + fmt2(g.sch) : ''}</em></span><span><b class="num">${fmt2(g.pay + g.adv + g.sch)}</b>${b ? `<em>${Math.abs(af) < 0.5 ? 'هيبقى خالص' : 'هيبقى ' + b.txt + ' ' + fmt2(Math.abs(af))}</em>` : ''}</span></div>`; }).join('')}
+    <div class="ln tot"><span>الإجمالي${L.length ? ' (' + mpCnt(L.length) + ')' : ''}</span><span class="num">${fmt2(tot)} ج.م</span></div>`;
+  $('#mpSave').textContent = L.length ? 'احفظ ' + mpCnt(L.length) : 'احفظ'; $('#mpSave').disabled = !L.length;
 }
-function bpSyncTre() { const s = $('#bpTre'); if (s) s.value = methodTreasury(sval('bpMethod')); }
-function saveBatchPay() {
-  const rows = bpRows();
-  if (!rows.length) return toast('مفيش ولا سطر كامل — اختار الطرف والحساب واكتب المبلغ', 'err');
-  const date = dval('bpDate') || todayISO();
-  if (lockGuard(date)) return;
-  const method = sval('bpMethod'), tre = sval('bpTre') || methodTreasury(method);
-  snapshot();
-  let n = 0, tot = 0;
-  rows.forEach(r => {
-    const p = findParty(r.pid), a = findAcc(p, r.aid);
-    if (!a) return;
-    a.payments.push({
-      id: uid(), date, amount: r.amount, method, note: r.note, kind: 'pay',
-      treasury: tre, cheque: '', photo: '', link: ''
-    });
-    logAction('payment', 'صرفية اليوم — سداد لـ ' + p.name + ' / ' + a.name + ' — ' + fmt(r.amount));
-    n++; tot += r.amount;
+function mpSaveAll() {
+  if (!MP) return; const R = mpRows().filter(r => r.used), bad = (r, t, id) => { toast('سطر ' + r.k + ': ' + t, 'err'); const e = $('#' + id + r.i); if (e) { e.focus(); e.scrollIntoView({ block: 'nearest' }); } };
+  if (!R.length) return toast('مفيش سدادات مكتوبة', 'err');
+  for (const r of R) {
+    if (!r.amount) return bad(r, 'اكتب المبلغ (أو شيل السطر من ✕)', 'mpV');
+    if (!r.pid) return bad(r, 'اختار المقاول أو المورد', 'mpP');
+    if (!r.aid || !findAcc(findParty(r.pid), r.aid)) return bad(r, 'اختار أنهي حساب', 'mpA');
+    if (r.badDate) return bad(r, 'التاريخ مش مظبوط', 'mpD');
+    if (isLocked(r.date)) return bad(r, 'تاريخه في فترة مقفولة (' + dsp(r.date) + ')', 'mpD');
+  }
+  const dup = [];
+  R.forEach((r, x) => {
+    const p = findParty(r.pid), t = 'سطر ' + r.k + ': ' + esc(p.name) + ' — ' + fmt2(r.amount) + ' — ' + dsp(r.date);
+    if (r.kind !== 'sched') findDuplicates(r.pid, r.amount, r.date).slice(0, 2).forEach(f => dup.push({ t, s: 'زي سداد ' + f.a.name + ' — ' + dsp(f.y.date) + (f.y.method ? ' — ' + f.y.method : '') }));
+    const tw = R.find((o, j) => j < x && o.pid === r.pid && Math.abs(o.amount - r.amount) <= 0.5 && o.date === r.date); if (tw) dup.push({ t, s: 'مكتوب مرتين — زي سطر ' + tw.k });
   });
-  save(); closeModal(); render();
-  toast('اتسجل ' + n + ' سداد بإجمالي ' + fmt(tot) + ' ج.م ✓', 'ok');
+  if (dupAsk('mp|' + R.map(r => r.aid + r.amount + r.date).join('|'), 'فيه سدادات شكلها متسجلة قبل كده:', dup, mpSaveAll)) return;
+  const payer = sval('mpPayer'); snapshot(); let tot = 0; const N = new Set();
+  R.forEach(r => {
+    const p = findParty(r.pid), a = findAcc(p, r.aid); N.add(a.id); tot += r.amount;
+    a.payments.push(Object.assign({ id: uid(), date: r.date, amount: r.amount, method: r.method, note: r.note, recv: r.recv, kind: r.kind, treasury: methodTreasury(r.method), floor: r.floor || '', cheque: r.cheque, photo: '', link: '' }, payer ? { payer } : {}));
+    logAction('payment', (r.kind === 'advance' ? 'سلفة' : r.kind === 'sched' ? 'مستحق مؤجل' : 'سداد') + ' (جماعي) لـ ' + p.name + ' / ' + a.name + ' — ' + fmt(r.amount) + ' — ' + r.method);
+  });
+  try { localStorage.setItem('tantawy_paym', R[R.length - 1].method); } catch (e) { }
+  MP = null; save(); closeModal(); render();
+  toast('اتسجل ' + mpCnt(R.length) + (N.size === 2 ? ' في حسابين' : N.size > 2 ? ' في ' + N.size + (N.size < 11 ? ' حسابات' : ' حساب') : '') + ' بإجمالي ' + fmt2(tot) + ' ✓', 'ok');
 }
 
 /* ================= تسجيل بند مقاول (وصول سريع من أي مكان) ================= */
@@ -12798,7 +12817,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-25-m7';
+const MOB_VER = '2026-12-26-m8';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -13802,7 +13821,7 @@ function m2Party() {
     <button class="m2btn pay" onclick="openPay('${p.id}','${a.id}')">💸 سداد</button>
     <button class="m2btn item" onclick="openItem('${p.id}','${a.id}')">${p.type === 'supplier' ? '🛒 فاتورة' : '🧱 بند'}</button>
   </div>
-  <button class="m2btn wh full" style="margin-bottom:14px" onclick="m2Stmt('${p.id}','${a.id}')">📄 كشف حساب PDF</button>` + hrStrip(p, a) + (p.accounts.some(x => x.items.some(i => i.unit === 'ساعة')) || hrList().some(x => x.pid === p.id) ? `<button class="m2btn wh full" style="margin-bottom:14px" onclick="openHour('','${p.id}','${a.id}')">⏱ سجّل ساعات</button>` : '');
+  <div class="m2acts"><button class="m2btn wh" onclick="openBatchPay('${p.id}','${a.id}',true)">▦ سداد جماعي</button><button class="m2btn wh" onclick="m2Stmt('${p.id}','${a.id}')">📄 كشف PDF</button></div>` + hrStrip(p, a) + (p.accounts.some(x => x.items.some(i => i.unit === 'ساعة')) || hrList().some(x => x.pid === p.id) ? `<button class="m2btn wh full" style="margin-bottom:14px" onclick="openHour('','${p.id}','${a.id}')">⏱ سجّل ساعات</button>` : '');
   /* الدفتر — الأحدث فوق، والرصيد بعد كل حركة زي دفتر اللاب بالظبط */
   const key = p.id + ':' + a.id; if (M2.ledKey !== key) { M2.ledKey = key; M2.ledN = 40; }
   const _lg = ledger(a), rows = _lg.filter(r => r.k !== 'adj').reverse().concat(_lg.filter(r => r.k === 'adj')), pend = m2pendIds();
@@ -13954,13 +13973,14 @@ function m2Add() {
   m2Sheet('تسجيل جديد', `
     ${p && a ? `<div class="m2card">
       ${row('💸', 'g', 'سداد لـ ' + esc(p.name), 'في حساب «' + esc(a.name) + '»', `openPay('${p.id}','${a.id}')`)}
+      ${row('▦', 'g', 'سداد جماعي لـ ' + esc(p.name), 'كذا سداد بتواريخ مختلفة في نفس الحساب', `openBatchPay('${p.id}','${a.id}',true)`)}
       ${row(p.type === 'supplier' ? '🛒' : '🧱', 'y', (p.type === 'supplier' ? 'فاتورة توريد' : 'بند أعمال') + ' لـ ' + esc(p.name), 'في حساب «' + esc(a.name) + '»', `openItem('${p.id}','${a.id}')`)}
     </div><div class="m2h"><b>لحد تاني</b></div>` : ''}
     <div class="m2card">
       ${row('💸', 'g', 'سداد', 'دفعت فلوس لمقاول أو مورد', 'm2PickPay()')}
       ${row('🧱', 'y', 'بند مقاول', 'شغل اتعمل — وتقدر تسجّل الدفع معاه', 'openWork()')}
       ${row('🛒', 'b', 'مشترى من مورد', 'توريد أو فاتورة — وتقدر تسجّل الدفع معاه', 'openPurchase()')}
-      ${typeof openBatchPay === 'function' ? row('🧾', 'p', 'صرفية اليوم', 'سدادات لأكتر من واحد مرة واحدة', 'openBatchPay()') : ''}
+      ${typeof openBatchPay === 'function' ? row('🧾', 'p', 'سداد لكذا حساب', 'سدادات لأكتر من مقاول ومورد مرة واحدة', 'openBatchPay()') : ''}
     </div>`);
 }
 /* سداد: اختار الطرف ← (لو ليه كذا حساب) اختار الحساب ← فورم السداد */
