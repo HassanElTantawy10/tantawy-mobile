@@ -7105,12 +7105,17 @@ window.addEventListener('scroll', () => { if (AC.sug && AC.el) acShow(AC.el); },
 window.addEventListener('resize', acHide);
 
 /* ================= إدخال ذكي ================= */
+/* شبكة أمان: أي خانة مبلغ أو تاريخ ظهرت بعد فتح الشاشة بتتجهّز أول ما تقف عليها — عشان الفواصل تظهر في كل مكان */
+document.addEventListener('focusin', e => { const el = e.target; if (el && !el._wired && el.matches && el.matches('input[data-money],input[data-date]')) wireInputs(el.parentNode, true); }, true);
+/* الفواصل جوه المعادلة: =50,000*3+12,500 */
+const fmtFormula = v => toEnDigits(v).replace(/\d[\d,]*(\.\d*)?/g, m => { const p = m.replace(/,/g, '').split('.'); return Number(p[0]).toLocaleString('en-US') + (p.length > 1 ? '.' + p[1] : ''); });
 function wireInputs(root, noFocus) {
   root.querySelectorAll('input[data-money]').forEach(el => {
+    if (el._wired) return; el._wired = 1;
     el.setAttribute('dir', 'ltr'); el.setAttribute('inputmode', 'decimal');
     if (!el.placeholder) el.placeholder = '0.00 — أو ابدأ بـ = لكتابة معادلة';
     el.addEventListener('input', () => {
-      if (el.value.startsWith('=')) return;
+      if (el.value.startsWith('=')) { const c = el.value.length - el.selectionStart, v = fmtFormula(el.value); if (v !== el.value) { el.value = v; const p = Math.max(1, v.length - c); el.setSelectionRange(p, p); } return; }
       const caretFromEnd = el.value.length - el.selectionStart;
       let v = toEnDigits(el.value).replace(/[^0-9.\-]/g, '');
       const neg = v.startsWith('-');
@@ -7135,6 +7140,7 @@ function wireInputs(root, noFocus) {
     el.addEventListener('keydown', e => { if (e.key === 'Enter' && el.value.startsWith('=')) { e.preventDefault(); commit(); } });
   });
   root.querySelectorAll('input[data-date]').forEach(el => {
+    if (el._wired) return; el._wired = 1;
     el.setAttribute('dir', 'ltr'); el.setAttribute('inputmode', 'numeric');
     if (!el.placeholder) el.placeholder = 'يوم-شهر-سنة — اكتب 01022026';
     el.addEventListener('input', () => {
@@ -12817,7 +12823,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-26-m9';
+const MOB_VER = '2026-12-26-m10';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -14389,7 +14395,7 @@ function wbEditDraw() {
       : `<div class="f"><label>الأدوار</label><div class="wb-ch">${[...new Set(WB_FL.concat(E.rows))].map(f => `<button type="button" data-k="${esc(f)}" class="${E.rows.indexOf(f) > -1 ? 'on' : ''}" onclick="this.classList.toggle('on')">${esc(f)}</button>`).join('')}</div></div>`}
     <label class="wb-l">الشغل (الأعمدة بالترتيب)</label>
     <div class="tbl-wrap" style="max-height:44vh"><table class="wb-e"><thead><tr><th>اسم الشغل</th><th>المقاول</th><th title="لو الشغل ده مكتوب في بنود قديمة باسم تاني — افصل بينهم بفاصلة">أسماء تانية ليه</th><th>الوحدة</th><th>السعر</th><th></th></tr></thead><tbody>
-      ${E.cols.map((c, k) => `<tr data-n="${k}"><td><input data-f="n" value="${esc(c.n)}"></td><td><select data-f="pid">${C.map(p => `<option value="${p.id}" ${p.id === c.pid ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></td><td><input data-f="alt" value="${esc(c.alt || '')}" placeholder="${c.aid ? 'كل بنود الحساب' : ''}"></td><td><input data-f="u" list="wbUL" value="${esc(c.u || '')}"></td><td><input data-f="p" value="${c.p ? fmtMoney(c.p) : ''}"></td>
+      ${E.cols.map((c, k) => `<tr data-n="${k}"><td><input data-f="n" value="${esc(c.n)}"></td><td><select data-f="pid">${C.map(p => `<option value="${p.id}" ${p.id === c.pid ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></td><td><input data-f="alt" value="${esc(c.alt || '')}" placeholder="${c.aid ? 'كل بنود الحساب' : ''}"></td><td><input data-f="u" list="wbUL" value="${esc(c.u || '')}"></td><td><input data-f="p" data-money placeholder="السعر" value="${c.p ? fmtMoney(c.p) : ''}"></td>
         <td class="wb-b"><button class="btn sm ghost" onclick="wbMv(${k},-1)">▲</button><button class="btn sm ghost" onclick="wbMv(${k},1)">▼</button><button class="btn sm ghost" onclick="wbRm(${k})">✕</button></td></tr>`).join('')}</tbody></table></div>
     <button class="btn sm" style="margin-top:8px" onclick="wbCol()">＋ شغل جديد</button>
     <datalist id="wbUL">${UNITS.map(u => `<option>${u}</option>`).join('')}</datalist><div class="hint-k" style="margin-top:9px">شيل عمود من هنا مابيمسحش أي بند من الحسابات.</div>`,
