@@ -1277,6 +1277,9 @@ const AUDIT_TYPES = {
   transfer: 'تحويل', budget: 'ميزانية', project: 'مشروع', delete: 'حذف', restore: 'استرجاع',
   import: 'استيراد', system: 'النظام', progress: 'نسبة تنفيذ', income: 'إيراد'
 };
+/* وقت أي حركة بتوقيت الجهاز (كان بيتعرض بتوقيت جرينتش — ساعتين ورا) */
+const atDay = iso => { const d = new Date(iso); return isNaN(d) ? String(iso || '').slice(0, 10) : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const atHM = (iso, sec) => { const d = new Date(iso); return isNaN(d) ? String(iso || '').slice(11, sec ? 19 : 16) : [d.getHours(), d.getMinutes()].concat(sec ? [d.getSeconds()] : []).map(x => String(x).padStart(2, '0')).join(':'); };
 function logErr(where, msg) {
   errLog.unshift({ at: new Date().toISOString(), where, msg: String(msg).slice(0, 300) });
   if (errLog.length > 30) errLog.pop();
@@ -3015,7 +3018,7 @@ function save(now) {
       const fs2 = fullState();
       st2 = stateCounts(fs2);
       payload = JSON.stringify(fs2);
-    } catch (e) { logErr('save/stringify', e.message); return; }
+    } catch (e) { logErr('save/stringify', e.message); Store.lastError = e.message; showSaveProblem(0); return; }
     /* حارس فقدان البيانات: لو عدد البنود أو الحسابات نقص فجأة عن آخر حفظ ناجح، ننبّه فوراً
        بدل ما تكتشفها بعد يومين. فرق مقبول (±2) عشان حذف عادي ماينبّهش. */
     if (window._lastSavedCounts) {
@@ -4015,7 +4018,7 @@ window.addEventListener('resize', () => { try { const was = document.body.classL
 function jumpLastSoon() { setTimeout(() => { try { jumpLast(); } catch (e) { } }, 70); }
 /* ينزل لآخر سطر في الدفتر */
 function jumpLast() {
-  const rows = document.querySelectorAll('.tbl-wrap tbody tr');
+  let rows = document.querySelectorAll('.tbl-wrap.ldg tbody tr'); if (!rows.length) rows = document.querySelectorAll('.tbl-wrap tbody tr');
   if (!rows.length) return;
   const last = rows[UI.ledgerSort === 'new' ? 0 : rows.length - 1];
   last.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4155,10 +4158,10 @@ function accDetail(p, a) {
               <td class="num"><b style="color:${b2.cls === 'amber' ? 'var(--amber)' : b2.cls === 'blue' ? 'var(--blue)' : 'var(--emer)'}">${fmt2(Math.abs(m.rem))}</b>
                 <span style="font-size:10.5px;color:var(--mut)">${Math.abs(m.rem) < 0.5 ? '' : m.rem > 0 ? 'له' : 'لنا'}</span></td>
               <td class="no-print">${sel === m.floor ? '<span class="chip navy" style="background:var(--navy);color:#fff">معروض</span>' : ''}</td></tr>`;
-          }).join('')}</tbody>
+          }).join('')}${Math.abs(num(a.adjust)) > 0.005 ? `<tr><td colspan="3">تسوية على الحساب</td><td class="num"><b>${fmt2(Math.abs(num(a.adjust)))}</b> <span style="font-size:10.5px;color:var(--mut)">${num(a.adjust) > 0 ? 'له' : 'لنا'}</span></td><td class="no-print"></td></tr>` : ''}</tbody>
           <tfoot><tr><td>الإجمالي</td><td class="num">${fmt2(fs2.reduce((t,m)=>t+m.gross,0))}</td>
             <td class="num">${fmt2(fs2.reduce((t,m)=>t+m.paid,0))}</td>
-            <td class="num">${fmt2(Math.abs(fs2.reduce((t,m)=>t+m.rem,0)))}</td><td class="no-print"></td></tr></tfoot>
+            <td class="num">${(() => { const t = fs2.reduce((t,m)=>t+m.rem,0) + num(a.adjust); return fmt2(Math.abs(t)) + (Math.abs(t) < 0.5 ? '' : ` <span style="font-size:10.5px;color:var(--mut)">${t > 0 ? 'له' : 'لنا'}</span>`); })()}</td><td class="no-print"></td></tr></tfoot>
         </table></div></div>`;
     })()}
     ${accExtra(a) ? `<div style="padding:10px 18px;font-size:12.5px;background:var(--gold-soft);border-bottom:1px solid var(--gold);display:flex;gap:14px;flex-wrap:wrap;align-items:center">
@@ -4349,7 +4352,7 @@ function viewAudit() {
   <div class="card"><div class="tbl-wrap"><table>
     <thead><tr><th style="width:150px">الوقت</th><th style="width:110px">النوع</th><th>التفاصيل</th><th style="width:110px">المستخدم</th></tr></thead>
     <tbody>${log.length ? log.slice(0, 500).map(x => `<tr>
-      <td style="white-space:nowrap">${dsp(x.at.slice(0, 10))} <span style="color:var(--mut)">${x.at.slice(11, 16)}</span></td>
+      <td style="white-space:nowrap">${dsp(atDay(x.at))} <span style="color:var(--mut)">${atHM(x.at)}</span></td>
       <td><span class="chip ${x.type === 'delete' ? 'red' : x.type === 'payment' ? 'emer' : 'gray'}">${AUDIT_TYPES[x.type] || x.type}</span></td>
       <td>${esc(x.text)}</td><td style="font-size:12px;color:var(--mut)">${esc(x.user)}</td></tr>`).join('')
     : '<tr><td colspan="4" class="empty"><div class="big">📜</div>السجل فاضي — أي تعديل من دلوقتي هيتسجل</td></tr>'}</tbody>
@@ -5196,7 +5199,7 @@ function viewTg() {
       <button class="btn sm no-print" onclick="tgCfg().log=[];save();render()">امسح السجل</button></div>
     <div class="tbl-wrap"><table>
       <thead><tr><th style="width:150px">الوقت</th><th>اللي حصل</th><th style="width:70px">الحالة</th></tr></thead>
-      <tbody>${t.log.map(x => `<tr><td>${dsp(x.at.slice(0, 10))} ${esc(x.at.slice(11, 16))}</td>
+      <tbody>${t.log.map(x => `<tr><td>${dsp(atDay(x.at))} ${esc(atHM(x.at))}</td>
         <td>${esc(x.txt)}</td>
         <td>${x.ok ? '<span class="chip emer">تمام</span>' : '<span class="chip amber">مروحش</span>'}</td></tr>`).join('')}</tbody>
     </table></div></div>` : ''}`;
@@ -5281,7 +5284,7 @@ function viewDiag() {
     <div class="kpi ${nearLimit ? 'amber' : 'navy'}"><div class="lbl">حجم البيانات</div><div class="val">${(size / 1024).toFixed(0)} <span class="cur">ك.ب</span></div>
       <div class="hint">${nearLimit ? '⚠ قربت من الحد' : 'المساحة كويسة'}</div></div>
     <div class="kpi ${Store.lastError ? 'amber' : 'emer'}"><div class="lbl">آخر حفظ</div>
-      <div class="val" style="font-size:18px">${Store.lastSaveAt ? Store.lastSaveAt.slice(11, 16) + ' — ' + dsp(Store.lastSaveAt.slice(0, 10)) : 'لسه'}</div>
+      <div class="val" style="font-size:18px">${Store.lastSaveAt ? atHM(Store.lastSaveAt) + ' — ' + dsp(atDay(Store.lastSaveAt)) : 'لسه'}</div>
       <div class="hint">${Store.lastError ? '⚠ ' + esc(Store.lastError) : 'تمام ✓'}</div></div>
     <div class="kpi ${photoBytes > 2000000 ? 'amber' : 'navy'}"><div class="lbl">الصور المرفقة</div><div class="val">${photos}</div>
       <div class="hint">${(photoBytes / 1024).toFixed(0)} ك.ب${photoBytes > 2000000 ? ' — دي أكبر حاجة بتاخد مساحة' : ''}</div></div>
@@ -5294,7 +5297,7 @@ function viewDiag() {
     <div class="card-t" style="margin-bottom:8px">ملف البيانات</div>
     <div style="font-size:12.5px;color:#334155;line-height:1.9">
       المجلد: <span class="num" style="font-size:11.5px">${esc(FSINFO.folder)}</span><br>
-      حجم الملف: <b class="num">${(FSINFO.size / 1024).toFixed(0)} ك.ب</b> · آخر كتابة: ${FSINFO.at ? dsp(FSINFO.at.slice(0, 10)) + ' ' + FSINFO.at.slice(11, 16) : '—'}<br>
+      حجم الملف: <b class="num">${(FSINFO.size / 1024).toFixed(0)} ك.ب</b> · آخر كتابة: ${FSINFO.at ? dsp(atDay(FSINFO.at)) + ' ' + atHM(FSINFO.at) : '—'}<br>
       نسخ احتياطية محفوظة: <b>${FSINFO.backups}</b>
     </div>
     <button class="btn" style="margin-top:10px" onclick="window.tantawyFS.openFolder()">افتح المجلد</button>
@@ -5334,7 +5337,7 @@ function viewTrash() {
     <thead><tr><th>النوع</th><th>الوصف</th><th>وقت الحذف</th><th class="no-print"></th></tr></thead>
     <tbody>${DB.trash.length ? DB.trash.map(t => `<tr>
       <td><span class="chip gray">${esc({ party: 'طرف', account: 'حساب', item: 'بند', payment: 'سداد' }[t.kind] || t.kind)}</span></td>
-      <td>${esc(t.label)}</td><td>${dsp(t.at.slice(0, 10))} — ${t.at.slice(11, 16)}</td>
+      <td>${esc(t.label)}</td><td>${dsp(atDay(t.at))} — ${atHM(t.at)}</td>
       <td class="no-print"><button class="btn sm" onclick="restoreTrash('${t.id}')">استرجاع</button></td></tr>`).join('')
       : '<tr><td colspan="4" class="empty"><div class="big">🗑</div>السلة فاضية</td></tr>'}</tbody>
   </table></div></div>`;
@@ -5377,7 +5380,7 @@ async function openBackupBrowser() {
     <div class="tbl-wrap" style="max-height:380px;border:1px solid var(--line);border-radius:10px">
     <table style="font-size:12.5px"><thead><tr><th>التاريخ والوقت</th><th>المصدر</th><th class="num">الحجم</th><th class="no-print" style="width:170px"></th></tr></thead>
     <tbody>${list.map((b, i) => `<tr id="bkRow${i}">
-      <td><b>${dsp(b.at.slice(0, 10))}</b> <span class="num" style="color:var(--mut)">${b.at.slice(11, 16)}</span></td>
+      <td><b>${dsp(atDay(b.at))}</b> <span class="num" style="color:var(--mut)">${atHM(b.at)}</span></td>
       <td><span class="chip ${b.src === 'ext' ? 'blue' : 'gray'}">${b.src === 'ext' ? 'المجلد الخارجي' : 'داخلي'}</span></td>
       <td class="num">${(b.size / 1024).toFixed(0)} ك.ب</td>
       <td class="no-print"><button class="btn sm" onclick="previewBackup(${i})">عرض التفاصيل</button>
@@ -5391,7 +5394,7 @@ async function previewBackup(i) {
   if (!raw) return toast('مقدرتش أقرا النسخة دي', 'err');
   let d; try { d = JSON.parse(raw); } catch (e) { return toast('الملف تالف', 'err'); }
   const c = stateCounts(d), cur = stateCounts(fullState());
-  modal('تفاصيل نسخة ' + dsp(b.at.slice(0, 10)) + ' — ' + b.at.slice(11, 16), `
+  modal('تفاصيل نسخة ' + dsp(atDay(b.at)) + ' — ' + atHM(b.at), `
     <table><thead><tr><th></th><th class="num">في النسخة دي</th><th class="num">عندك دلوقتي</th><th class="num">الفرق</th></tr></thead>
     <tbody>${Object.keys(c).map(k => { const diff = c[k] - cur[k]; return `<tr><td>${k}</td><td class="num">${c[k]}</td><td class="num">${cur[k]}</td>
       <td class="num" style="color:${diff > 0 ? 'var(--emer)' : diff < 0 ? 'var(--red)' : 'var(--mut)'}">${diff > 0 ? '+' : ''}${diff}</td></tr>`; }).join('')}</tbody></table>
@@ -5413,13 +5416,13 @@ async function restoreBackup(i) {
   if (!raw) return toast('مقدرتش أقرا النسخة دي', 'err');
   let d; try { d = JSON.parse(raw); } catch (e) { return toast('الملف تالف', 'err'); }
   const c = stateCounts(d), cur = stateCounts(fullState());
-  askYesNo('استرجاع نسخة ' + dsp(b.at.slice(0, 10)) + ' — ' + b.at.slice(11, 16),
+  askYesNo('استرجاع نسخة ' + dsp(atDay(b.at)) + ' — ' + atHM(b.at),
     '<table style="margin-bottom:8px"><thead><tr><th></th><th class="num">هيرجع لـ</th><th class="num">عندك دلوقتي</th></tr></thead>' +
     '<tbody>' + Object.keys(c).map(k => '<tr><td>' + k + '</td><td class="num">' + c[k] + '</td><td class="num">' + cur[k] + '</td></tr>').join('') + '</tbody></table>' +
     '<div style="color:var(--red);font-size:12.5px">البيانات الحالية هتتبدل بالكامل. تقدر تتراجع بـ Ctrl+Z على طول لو غلط.</div>',
     () => {
       snapshot(); applyState(d);
-      logAction('system', 'استرجاع نسخة احتياطية بتاريخ ' + dsp(b.at.slice(0, 10)) + ' ' + b.at.slice(11, 16));
+      logAction('system', 'استرجاع نسخة احتياطية بتاريخ ' + dsp(atDay(b.at)) + ' ' + atHM(b.at));
       save(true); closeModal(); render();
       toast('اترجعت النسخة ✓', 'ok');
     }, 'استرجاع', true);
@@ -5480,7 +5483,7 @@ function viewBackup() {
       <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:9px;padding:10px 14px;margin-bottom:10px">
         <div style="font-size:12.5px;color:#065F46;font-weight:700;margin-bottom:3px">✓ شغال — النسخ بتتاخد تلقائي كل 5 دقائق</div>
         <div class="num" style="font-size:11.5px;color:#334155;direction:ltr;text-align:left">${esc(extDir())}</div>
-        <div style="font-size:12px;color:var(--mut);margin-top:4px">آخر نسخة: ${DB.settings.extLast ? dsp(DB.settings.extLast.slice(0, 10)) + ' — ' + DB.settings.extLast.slice(11, 16) : 'لسه'}
+        <div style="font-size:12px;color:var(--mut);margin-top:4px">آخر نسخة: ${DB.settings.extLast ? dsp(atDay(DB.settings.extLast)) + ' — ' + atHM(DB.settings.extLast) : 'لسه'}
         ${DB.settings.extErr ? ' · <span style="color:var(--red)">⚠ ' + esc(DB.settings.extErr) + '</span>' : ''}</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -5497,19 +5500,12 @@ function viewBackup() {
           <button class="btn" onclick="mobileExport()">حدّثه دلوقتي</button>
           <button class="btn" onclick="mobilePreview()">شوفه على اللاب</button>
         </div>
-        <div class="hint-k" style="margin-top:6px">${DB.settings.mobLast ? 'آخر تحديث: ' + dsp(DB.settings.mobLast.slice(0,10)) + ' — ' + DB.settings.mobLast.slice(11,16) : 'لسه متعملش'}</div>
+        <div class="hint-k" style="margin-top:6px">${DB.settings.mobLast ? 'آخر تحديث: ' + dsp(atDay(DB.settings.mobLast)) + ' — ' + atHM(DB.settings.mobLast) : 'لسه متعملش'}</div>
       </div>`
     : `<p style="color:var(--mut);font-size:13px">النسخ التلقائية دلوقتي على <b>نفس الجهاز بس</b>. لو الهارد باظ، كله هيروح.
        اختار مجلد على جوجل درايف أو فلاشة أو سيرفر الشركة، والبرنامج هينسخ عليه تلقائي كل 5 دقائق.</p>
        <button class="btn navy" onclick="pickExtFolder()">📁 اختار مجلد النسخ الاحتياطية</button>
        ${window.tantawyFS ? '' : '<div class="hint-k" style="margin-top:8px">الخاصية دي في نسخة الـ EXE بس.</div>'}`}
-  </div>
-  <div class="card pad" style="margin-top:14px">
-    <div class="card-t" style="margin-bottom:8px">🔐 قفل الفترات المحاسبية</div>
-    <p style="color:var(--mut);font-size:13px">${lockedUntil()
-      ? 'الحركات لحد <b>' + dsp(lockedUntil()) + '</b> مقفولة ومش بتتعدل.'
-      : 'بعد ما تراجع شهر وتقفله، محدش يقدر يعدّل فيه — ده اللي يخلي أرقامك القديمة موثوقة.'}</p>
-    <button class="btn ${lockedUntil() ? '' : 'navy'}" onclick="openLockPeriod()">${lockedUntil() ? 'تعديل أو فتح القفل' : 'اقفل فترة'}</button>
   </div>
   <div class="card pad" style="margin-top:14px;border-color:#FCA5A5">
     <div class="card-t" style="margin-bottom:8px;color:var(--red)">⚠ ابدأ من جديد</div>
@@ -5520,7 +5516,7 @@ function viewBackup() {
   <div class="card pad" style="margin-top:14px">
     <div class="card-t" style="margin-bottom:8px">📋 القوالب</div>
     <p style="color:var(--mut);font-size:13px">قوالب للحركات المتكررة — بتظهر فوق فورم البند والسداد وبضغطة تملي الخانات.</p>
-    <button class="btn" onclick="manageTpl()">إدارة القوالب (${(DB.settings.templates || []).length})</button>
+    <button class="btn" onclick="manageTpl()">إدارة القوالب (${(DB.templates || []).length})</button>
   </div>
   <div class="card pad" style="margin-top:14px">
     <div class="card-t" style="margin-bottom:8px">🔒 قفل الفترات المحاسبية</div>
@@ -5978,6 +5974,17 @@ function openTemplates(pid, aid) {
       </table></div>`
       : '<div class="empty" style="padding:26px"><div class="big">📑</div>مفيش قوالب لسه — سجّل حركة وبعدين اضغط «احفظ كقالب»</div>'}`,
     `<button class="btn" onclick="closeModal()">إغلاق</button>`, true);
+}
+/* كل القوالب في مكان واحد (من صفحة النسخ والإعدادات) */
+function manageTpl() {
+  const list = DB.templates || [];
+  modal('إدارة القوالب', list.length ? `<div class="tbl-wrap" style="max-height:380px;border:1px solid var(--line);border-radius:10px"><table>
+    <thead><tr><th>القالب</th><th>النوع</th><th>لمين</th><th class="num">المبلغ</th><th class="num">مرات</th><th style="width:60px"></th></tr></thead>
+    <tbody>${list.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${t.kind === 'pay' ? 'سداد' : 'بند'}</td><td>${t.pid ? esc((findParty(t.pid) || {}).name || '—') : 'أي طرف'}</td>
+      <td class="num">${t.data && t.data.amount ? fmt2(t.data.amount) : '—'}</td><td class="num">${t.uses || 0}</td>
+      <td><button class="btn sm ghost" title="حذف" onclick="delTemplate('${t.id}');manageTpl()">✕</button></td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty" style="padding:26px"><div class="big">📑</div>مفيش قوالب لسه — افتح بند أو سداد واملاه ودوس «حفظ كقالب»</div>',
+    '<button class="btn" onclick="closeModal()">إغلاق</button>', true);
 }
 function saveAsTemplate(kind, pid, aid, data) {
   const p = findParty(pid);
@@ -8084,7 +8091,7 @@ function openItem(pid, aid, iid) {
     ${photoField('iPhoto', it ? it.photo : '')}
     <div class="calc-box" id="calcBox"></div>`,
     `<button class="btn navy" onclick="saveItem('${pid}','${aid}',${it ? "'" + it.id + "'" : 'null'})">حفظ</button>
-     <button class="btn" onclick="saveAsTpl('item','${pid}')">حفظ كقالب</button>
+     <button class="btn" onclick="tplFromItem('${pid}','${aid}')">حفظ كقالب</button>
      <button class="btn" onclick="closeModal()">إلغاء</button>
      ${it ? `<div style="flex:1"></div><button class="btn danger" onclick="closeModal();delRow('${pid}','${aid}','w','${it.id}')">حذف</button>` : ''}`, true);
   window._itemCtx = { pid, aid, iid }; window._lastAuto = it ? num(it.amount) : 0;
@@ -8375,7 +8382,7 @@ function openPay(pid, aid, yid) {
     ${photoField('yPhoto', y ? y.photo : '')}
     <div class="calc-box" id="payBox"></div>`,
     `<button class="btn gold" onclick="savePay('${pid}','${aid}',${y ? "'" + y.id + "'" : 'null'},false)">حفظ</button>
-     <button class="btn" onclick="saveAsTpl('pay','${pid}')">حفظ كقالب</button>
+     <button class="btn" onclick="tplFromPay('${pid}','${aid}')">حفظ كقالب</button>
      <button class="btn navy" onclick="savePay('${pid}','${aid}',${y ? "'" + y.id + "'" : 'null'},true)">🧾 حفظ وطباعة سند</button>
      <button class="btn" style="background:#25D366;border-color:#25D366;color:#fff" onclick="savePay('${pid}','${aid}',${y ? "'" + y.id + "'" : 'null'},'wa')">📱 حفظ ومشاركة واتساب</button>
      <button class="btn" onclick="closeModal()">إلغاء</button>
@@ -9876,7 +9883,7 @@ function waWeekly() {
 }
 function exportAudit() {
   const rows = [['الوقت', 'النوع', 'التفاصيل', 'المستخدم']];
-  (DB.audit || []).forEach(x => rows.push([dsp(x.at.slice(0, 10)) + ' ' + x.at.slice(11, 19), AUDIT_TYPES[x.type] || x.type, x.text, x.user]));
+  (DB.audit || []).forEach(x => rows.push([dsp(atDay(x.at)) + ' ' + atHM(x.at, 1), AUDIT_TYPES[x.type] || x.type, x.text, x.user]));
   download('سجل-التعديلات-' + todayISO() + '.csv',
     rows.map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv;charset=utf-8');
   toast('اتحمّل ✓', 'ok');
@@ -12828,7 +12835,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-27-m11';
+const MOB_VER = '2026-12-27-m12';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
