@@ -1862,7 +1862,12 @@ const itemNet = i => num(i.amount) * (num(i.pct) || 0) / 100;
 const accExtra = a => a.items.reduce((s, i) => s + (i.extra ? itemNet(i) : 0), 0);
 const accExtraPending = a => a.items.reduce((s, i) => s + (i.extra && !i.extraOk ? itemNet(i) : 0), 0);
 const accGross = a => a.mode === 'lump' ? num(a.agreed) + accExtra(a)
-  : a.mode === 'items' ? a.items.reduce((s, i) => s + itemNet(i), 0) : null;
+  : a.mode === 'items' ? a.items.reduce((s, i) => s + itemNet(i), 0) : openGross(a);
+/* «تحت الحساب»: من غير بنود ولا رصيد مرحّل = مالوش مستحق محسوب (التكلفة بالمدفوع).
+   أول ما يتسجل فيه بند أو رصيد أول المدة بيتحسب «الباقي» عادي — ولو اتدفع أكتر من المسجّل الزيادة تحت الحساب مش دين عليه. */
+const openItems = a => a.items.reduce((s, i) => s + itemNet(i), 0);
+const openGross = a => !a.items.length && !num(a.adjust) ? null : Math.max(openItems(a), accPaid(a) - Math.max(0, num(a.adjust)));
+const accByPaid = a => a.mode === 'open' && (accGross(a) === null || accGross(a) > openItems(a) + 0.005);
 /* التكلفة المسجّلة على المشروع — كل بند بيتحسب أول ما يتسجل، مدفوع أو لأ.
    وحساب «تحت الحساب» (مالوش اتفاق) بتتحسب تكلفته بالمصروف عليه فعلاً. */
 function accCost(a) {
@@ -3919,7 +3924,7 @@ function accCard(p, a, on) {
   return `<div class="acc ${on ? 'on' : ''}" onclick="go('party','${p.id}','${a.id}')">
     <div class="an">${esc(a.name)} ${a.settled ? '<span class="chip emer">خالص</span>' : ''}${a.refOnly ? '<span class="chip gray">للاطلاع</span>' : ''}</div>
     <div class="am">${esc(a.project || 'غير محدد')} · ${a.mode === 'lump' ? 'مقطوعية' : a.mode === 'items' ? 'بالبنود' : 'تحت الحساب'}${a.retentionRate ? ' · محتجز ' + fmt2(a.retentionRate) + '%' : ''}</div>
-    <div class="row"><span>${p.type === 'contractor' ? 'الأعمال' : 'التوريدات'}</span><b class="num">${fmt(g)}</b>${a.mode === 'open' ? ' <span class="chip gray" style="font-size:10px">بالمدفوع</span>' : ''}</div>
+    <div class="row"><span>${p.type === 'contractor' ? 'الأعمال' : 'التوريدات'}</span><b class="num">${fmt(g)}</b>${accByPaid(a) ? ' <span class="chip gray" style="font-size:10px">بالمدفوع</span>' : ''}</div>
     <div class="row"><span>الواصل</span><b class="num">${fmt(accPaid(a))}</b></div>
     ${accAdvPaid(a) > 0.5 ? `<div class="row"><span>سلفة</span><b class="num">${fmt(accAdvPaid(a))}</b></div>` : ''}
     <div class="row rrem"><span>الباقي</span><b class="num" style="color:${b.cls === 'amber' ? 'var(--amber)' : b.cls === 'blue' ? 'var(--blue)' : 'var(--emer)'}">${a.refOnly ? '—' : fmt(b.v)}</b></div>
@@ -4110,7 +4115,7 @@ function accDetail(p, a) {
       <span>رصيد أول المدة: <b class="num">${fmt2(opening)}</b></span>
     </div>` : ''}
     <div class="acc-sticky" style="padding:13px 18px;display:flex;gap:22px;flex-wrap:wrap">
-      <div><div class="mini-l">${a.mode === 'lump' ? 'قيمة الاتفاق' : a.mode === 'items' ? 'إجمالي البنود المسجّلة' : 'التكلفة المسجّلة (بالمدفوع)'}</div>
+      <div><div class="mini-l">${a.mode === 'lump' ? 'قيمة الاتفاق' : !accByPaid(a) ? 'إجمالي البنود المسجّلة' : 'التكلفة المسجّلة (بالمدفوع)'}</div>
         <div class="mini-v num">${fmt2(accCost(a))}</div></div>
       ${accNoProjItems(a) ? `<div class="no-print" style="align-self:center;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:6px 11px">
         <div style="font-size:11.5px;color:var(--red);font-weight:700">⚠ ${accNoProjItems(a)} بند من غير مشروع</div>
@@ -4193,7 +4198,7 @@ function accDetail(p, a) {
       ${hasDeductions ? `<td class="num" style="color:var(--blue)">${r.k === 'w' && (r.retention + r.advanceDeduction + r.deductions) > 0 ? '−' + fmt2((a.retentionReleased ? 0 : r.retention) + r.advanceDeduction + r.deductions) : ''}</td>` : ''}
       <td class="num paid-cell">${r.k === 'p' ? '<b>' + fmt2(r.amount) + '</b>' : ''}</td>
       <td style="font-size:12px">${esc(r.method || '')}</td>
-      <td class="num" style="color:var(--mut)">${a.mode === 'open' ? '' : fmt2(r.bal)}</td>
+      <td class="num" style="color:var(--mut)">${accByPaid(a) ? '' : fmt2(r.bal)}</td>
       <td class="no-print" onclick="event.stopPropagation()">${r.k === 'w' && r.cumTo ? `<button class="btn sm ghost" title="طباعة المستخلص" onclick="printExtract('${p.id}','${a.id}','${r.id}')">📋</button>` : ''}${r.k === 'p' && r.kind !== 'sched' ? `<button class="btn sm ghost" title="سند صرف" onclick="printVoucher('${p.id}','${a.id}','${r.id}')">🧾</button><button class="btn sm ghost" title="مشاركة واتساب" onclick="waVoucher('${p.id}','${a.id}','${r.id}')">📱</button>` : ''}<button class="btn sm ghost" title="تعديل" onclick="${r.k === 'w' ? `openItem('${p.id}','${a.id}','${r.id}')` : `openPay('${p.id}','${a.id}','${r.id}')`}">✎</button><button class="btn sm ghost" title="حذف" onclick="delRow('${p.id}','${a.id}','${r.k}','${r.id}')">✕</button></td>
     </tr>`).join('') : `<tr><td colspan="${hasDeductions ? 11 : 10}" class="empty"><div class="big">📄</div>مفيش حركات في الحساب ده لسه</td></tr>`}
     </tbody>
@@ -10710,7 +10715,7 @@ function stmtTable(p, a, rows, o) {
         <td class="num paid-cell">${r.k === 'p' ? '<b>' + fmt2(r.amount) + '</b>' : ''}</td>
         <td class="c-u">${esc(r.method || '')}</td>
         <td${(payRecv(p, r) || p.name).length < 26 ? ' class="c-u"' : ''}>${r.k === 'p' ? (payRecv(p, r) ? esc(payRecv(p, r)) : '<span style="color:#64748B">' + esc(p.name) + '</span>') : ''}</td>
-        <td class="num">${a.mode === 'open' ? '' : fmt2(r.bal)}</td></tr>`).join('') || `<tr><td colspan="${N}" style="text-align:center;color:#94A3B8">لا توجد حركات</td></tr>`}
+        <td class="num">${accByPaid(a) ? '' : fmt2(r.bal)}</td></tr>`).join('') || `<tr><td colspan="${N}" style="text-align:center;color:#94A3B8">لا توجد حركات</td></tr>`}
       ${lp.hasPeriod ? band(per.to ? dsp(per.to) : '', 'رصيد آخر المدة', fmt2(lp.closing), '#F1F5F9') : ''}
       </tbody><tfoot><tr><td colspan="6">إجمالي الحساب</td><td class="num">${g === null ? '—' : fmt2(g)}</td>${ded ? `<td class="num">−${fmt2(cut)}</td>` : ''}
         <td class="num">${fmt2(accPaid(a))}</td><td colspan="2">الباقي</td><td class="num">${a.settled ? 'خالص' : fmt2(accRem(a))}</td></tr></tfoot></table>`;
@@ -12823,7 +12828,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-26-m10';
+const MOB_VER = '2026-12-27-m11';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
