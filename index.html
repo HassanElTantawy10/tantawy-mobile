@@ -822,6 +822,7 @@ table.wb-e td{padding:4px}table.wb-e input,table.wb-e select{padding:7px 9px;min
 .m2search .in svg{position:absolute;inset-inline-start:14px;top:14px;width:20px;height:20px;color:#94A3B8;pointer-events:none}
 .m2chips{display:flex;gap:7px;overflow-x:auto;padding:9px 14px 3px;margin:0 -14px;scrollbar-width:none}
 .m2chips::-webkit-scrollbar{display:none}
+.m2sort{width:100%;margin:8px 0 0;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;font-weight:700;background:var(--card,#fff);color:inherit}
 .m2chips button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;color:#475569;white-space:nowrap}
 .m2chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .m2chips .sep{flex:0 0 1px;background:var(--line);margin:4px 2px}
@@ -1189,7 +1190,7 @@ const Store = {
 let DB = null;
 let UI = {
   view: 'dash', pid: null, aid: null, q: '', tab: 'all', filterProject: '',
-  sortParty: 'rem', filterParty: 'all',      // قوائم المقاولين والموردين
+  sortP: { contractor: 'name', supplier: 'name' }, filterParty: 'all',      // قوائم المقاولين والموردين — كل شاشة بترتيبها، وبيتحفظ
   sortAcc: 'rem', filterAcc: 'all',          // حسابات الطرف الواحد
   ledgerFilter: 'all', ledgerSort: 'old',    // دفتر الحساب
   showClosed: false,                         // إظهار الحساب القديم اللي اتصفّى
@@ -1202,8 +1203,9 @@ let UI = {
 try {
   const _pf = JSON.parse(localStorage.getItem('tantawy_prefs') || '{}');
   if (_pf.ledgerSort === 'new' || _pf.ledgerSort === 'old') UI.ledgerSort = _pf.ledgerSort;
+  if (_pf.sortP && typeof _pf.sortP === 'object') UI.sortP = { contractor: String(_pf.sortP.contractor || 'name'), supplier: String(_pf.sortP.supplier || 'name') };
 } catch (e) { }
-function savePrefs() { try { localStorage.setItem('tantawy_prefs', JSON.stringify({ ledgerSort: UI.ledgerSort })); } catch (e) { } }
+function savePrefs() { try { localStorage.setItem('tantawy_prefs', JSON.stringify({ ledgerSort: UI.ledgerSort, sortP: UI.sortP })); } catch (e) { } }
 function toggleLedgerSort() { UI.ledgerSort = UI.ledgerSort === 'old' ? 'new' : 'old'; savePrefs(); render(); jumpLastSoon(); }
 
 /* آخر حركة لطرف — بنستخدمها في الترتيب */
@@ -3479,7 +3481,22 @@ function viewRetention() {
 }
 
 /* ================= القوائم ================= */
-const PARTY_SORTS = { rem: 'الأعلى مستحق', name: 'أبجدي', paid: 'الأكثر صرفاً', recent: 'آخر حركة', accs: 'عدد الحسابات' };
+const PARTY_SORTS = { name: 'أبجدي (أ ← ي)', nameR: 'أبجدي بالعكس (ي ← أ)', trade: 'الشغلانة / الصنف', rem: 'الأعلى مستحق', remR: 'الأقل مستحق', gross: 'أكبر قيمة شغل', paid: 'الأكثر صرفاً', recent: 'أحدث حركة', old: 'أقدم حركة', accs: 'عدد الحسابات', added: 'المضاف جديد الأول' };
+/* الترتيب اللي المستخدم اختاره في كل شاشة بيفضل زي ما هو لحد ما يغيّره بنفسه (حتى بعد قفل البرنامج) */
+const partySortOf = type => { const s = (UI.sortP || {})[type]; return Object.prototype.hasOwnProperty.call(PARTY_SORTS, s) ? s : 'name'; };
+function partySortSet(type, v) { UI.sortP = Object.assign({ contractor: 'name', supplier: 'name' }, UI.sortP, { [type]: v }); savePrefs(); render(); }
+/* rows: [{p, rem, paid, gross, last}] */
+function partySortRows(rows, type) {
+  const s = partySortOf(type), nm = (a, b) => (a.p.name || '').trim().localeCompare((b.p.name || '').trim(), 'ar', { numeric: true });
+  const at = s === 'added' ? new Map(DB.parties.map((p, i) => [p.id, i])) : null, cnt = x => x.p.accounts.filter(a => !a.refOnly).length;
+  const F = {
+    nameR: (a, b) => nm(b, a), rem: (a, b) => b.rem - a.rem, remR: (a, b) => a.rem - b.rem, gross: (a, b) => b.gross - a.gross, paid: (a, b) => b.paid - a.paid,
+    trade: (a, b) => (a.p.trade ? 0 : 1) - (b.p.trade ? 0 : 1) || (a.p.trade || '').trim().localeCompare((b.p.trade || '').trim(), 'ar'),
+    recent: (a, b) => (b.last || '').localeCompare(a.last || ''), old: (a, b) => (a.last || '9999').localeCompare(b.last || '9999'),
+    accs: (a, b) => cnt(b) - cnt(a), added: (a, b) => at.get(b.p.id) - at.get(a.p.id)
+  }[s];
+  return rows.sort((a, b) => (F && F(a, b)) || nm(a, b));
+}
 const PARTY_FILTERS = { all: 'الكل', due: 'عليهم مستحق', settled: 'خالص', they: 'لينا عندهم', quiet: 'ساكن +45 يوم' };
 /* إجمالي طرف واحد داخل مشروع واحد — بنفس قاعدة توزيع الواصل اللي في projectStats
    عشان مجموع الأطراف في المشروع يساوي إجمالي المشروع بالظبط */
@@ -3533,13 +3550,7 @@ function listRows() {
   else if (f === 'settled') arr = arr.filter(x => Math.abs(x.t.rem) < 0.5);
   else if (f === 'they') arr = arr.filter(x => x.t.rem < -0.5);
   else if (f === 'quiet') arr = arr.filter(x => x.t.rem > 0.5 && x.last && daysBetween(x.last, todayISO()) >= 45);
-  const s = UI.sortParty;
-  arr.sort((a, b) =>
-    s === 'name' ? a.p.name.localeCompare(b.p.name, 'ar')
-      : s === 'paid' ? b.t.paid - a.t.paid
-        : s === 'recent' ? (b.last || '').localeCompare(a.last || '')
-          : s === 'accs' ? b.p.accounts.length - a.p.accounts.length
-            : b.t.rem - a.t.rem);
+  arr.forEach(x => { x.rem = x.t.rem; x.paid = x.t.paid; x.gross = x.t.dues; }); partySortRows(arr, type);
   if (!arr.length) return '<tr><td colspan="6" class="empty"><div class="big">🔍</div>مفيش نتائج</td></tr>';
   window._partyOrder = arr.map(o => o.p.id);
   return arr.map((o, idx) => {
@@ -3758,8 +3769,8 @@ function viewList() {
       ${projs.map(n => `<option value="${esc(n)}" ${pf === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
     </select>
     <div class="search no-print"><input id="searchBox" placeholder="دور في البرنامج كله: اسم، حساب، بند، مبلغ…"></div>
-    <select class="no-print" style="width:auto" onchange="UI.sortParty=this.value;render()" title="الترتيب">
-      ${Object.entries(PARTY_SORTS).map(([k, v]) => `<option value="${k}" ${UI.sortParty === k ? 'selected' : ''}>ترتيب: ${v}</option>`).join('')}</select>
+    <select class="no-print" style="width:auto" id="ptSort" onchange="partySortSet('${type}',this.value)" title="الترتيب — بيفضل زي ما اخترته">
+      ${Object.entries(PARTY_SORTS).map(([k, v]) => `<option value="${k}" ${partySortOf(type) === k ? 'selected' : ''}>ترتيب: ${v}</option>`).join('')}</select>
     <select class="no-print" style="width:auto" onchange="UI.filterParty=this.value;render()" title="التصفية">
       ${Object.entries(PARTY_FILTERS).map(([k, v]) => `<option value="${k}" ${UI.filterParty === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
     ${isC ? `<button class="btn gold no-print" onclick="openWork()">🧱 تسجيل بند</button>` : `<button class="btn gold no-print" onclick="openPurchase()">🛒 تسجيل مشترى</button>`}
@@ -12835,7 +12846,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-27-m12';
+const MOB_VER = '2026-12-28-m13';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -13778,7 +13789,7 @@ function m2ListData(type) {
   if (q) arr = arr.filter(x => (x.p.name + ' ' + x.p.trade + ' ' + x.p.phone).toLowerCase().includes(q));
   else if (M2.f === 'open') arr = arr.filter(x => x.rem > 0.5);
   else if (M2.f === 'done') arr = arr.filter(x => x.rem <= 0.5);
-  arr.sort((a, b) => b.rem - a.rem || a.p.name.localeCompare(b.p.name, 'ar'));
+  arr.forEach(x => { const t = M2.proj ? partyProjTotals(x.p, M2.proj) : partyTotals(x.p); x.paid = t.paid; x.gross = t.dues; x.last = lastMoveDate(x.p); }); partySortRows(arr, type);
   return { arr, all, owed, total: arr.reduce((t, x) => t + Math.max(0, x.rem), 0) };
 }
 function m2ListBody(type) {
@@ -13797,6 +13808,7 @@ function m2List(type) {
     <div class="m2chips">${chip('open', 'ليهم باقي (' + d.owed + ')')}${chip('all', 'الكل (' + d.all + ')')}${chip('done', 'خالصين')}
       <span class="sep"></span>
       ${projs.map(n => `<button class="${M2.proj === n ? 'on' : ''}" onclick="M2.proj=M2.proj==='${m2q(n)}'?'':'${m2q(n)}';render()">${esc(n)}</button>`).join('')}</div></div>
+  <select class="m2sort" onchange="partySortSet('${type}',this.value)" aria-label="الترتيب">${Object.entries(PARTY_SORTS).map(([k, v]) => `<option value="${k}" ${partySortOf(type) === k ? 'selected' : ''}>↕ ترتيب: ${v}</option>`).join('')}</select>
   <div id="m2list">${m2ListBody(type)}</div>`;
 }
 
