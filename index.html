@@ -848,6 +848,7 @@ table.wb-e td{padding:4px}table.wb-e input,table.wb-e select{padding:7px 9px;min
 .m2acct .n{font-weight:800;font-size:16px;color:var(--navy)}
 .m2tag{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:700;background:#F1F5F9;color:#475569;margin-inline-end:4px;margin-top:5px}
 .m2tag.gold{background:var(--gold-soft);color:#7A5C00}.m2tag.emer{background:#D1FAE5;color:#047857}.m2tag.amber{background:#FEF3C7;color:#B45309}.m2tag.blue{background:#DBEAFE;color:#1D4ED8}.m2tag.red{background:#FEE2E2;color:#B91C1C}
+.m2row.m2new{animation:m2new 1.9s ease-out}@keyframes m2new{0%,45%{background:#FEF3C7}}html.dark .m2row.m2new{animation-name:m2newd}@keyframes m2newd{0%,45%{background:#4A3A0C}}
 .m2more{display:block;width:100%;border:0;background:#F8FAFC;padding:13px;font:inherit;font-weight:700;font-size:13.5px;color:var(--navy)}
 
 /* صفحة «المزيد» */
@@ -1245,7 +1246,7 @@ function goBackNav() {
   UI.q = ''; UI.sel = [];
   try { render(); } catch (e) { logErr('goBack', e.message); }
   navBack = false;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); if (UI.view === 'party') jumpLastSoon();
   return true;
 }
 let saveTimer = null, dirty = false;
@@ -12846,7 +12847,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-28-m13';
+const MOB_VER = '2026-12-28-m14';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -13448,7 +13449,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    مفيش ولا معادلة هنا. والحارس والمزامنة زي ما هم بالحرف. */
 const M2_VER = 'm2-2026-11-16';
 const M2 = { q: '', f: 'open', proj: '', type: '', allAl: false, ledN: 40, ledKey: '', sort: 'new' };
-jumpLastSoon = function () { };                      // الدفتر على الموبايل الأحدث فوق — مفيش نط لتحت
+/* الدفتر زي اللاب: الأقدم فوق والأجدد تحت، وأول ما الحساب يتفتح الشاشة تبقى على آخر حركة */
+jumpLastSoon = function () { m2Last(); };
+function m2Last() {
+  if (UI.view !== 'party') return;
+  const L = document.querySelectorAll('#m2led [data-rid]'), e = L[L.length - 1]; if (!e) return;
+  const tabs = document.getElementById('mtabs'), low = window.innerHeight - (tabs ? tabs.offsetHeight : 0);
+  if (e.getBoundingClientRect().bottom > low - 8) window.scrollTo(0, document.documentElement.scrollHeight);
+  m2Flash(e);
+}
+function m2Flash(e) { e.classList.remove('m2new'); void e.offsetWidth; e.classList.add('m2new'); setTimeout(() => e.classList.remove('m2new'), 2000); }
+/* حركات أقدم بتتفتح فوق، واللي قدامك يفضل مكانه */
+function m2Older() { const h = document.documentElement.scrollHeight, y = window.scrollY; M2.ledN += 60; render(); window.scrollTo(0, y + document.documentElement.scrollHeight - h); }
 
 const M2I = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>',
@@ -13832,7 +13844,7 @@ function m2Party() {
   if (!a) return h + '<div class="m2empty"><div class="big">📂</div>مفيش حسابات — الحساب الجديد بيتعمل من اللاب</div>';
   if (accs.length > 1) h += `<div class="m2h" style="margin-top:6px"><b>الحسابات (${accs.length})</b></div>
     <div class="m2strip" id="m2accs">${accs.map(x => { const r = m2bal(accRem(x));
-      return `<div class="m2pj ${x.id === a.id ? 'on' : ''}" ${x.id === a.id ? 'id="m2accOn"' : ''} onclick="UI.aid='${x.id}';M2.ledN=40;render()">
+      return `<div class="m2pj ${x.id === a.id ? 'on' : ''}" ${x.id === a.id ? 'id="m2accOn"' : ''} onclick="M2.ledN=40;go('party','${p.id}','${x.id}')">
         <div class="n">${esc(x.name)}</div><div class="k">${esc(accProject(x))}${x.refOnly ? ' · مرجع' : ''}</div>
         <div class="v ${x.settled || !r.v ? 'c-emer' : r.cls}" style="margin-top:4px">${x.settled || !r.v ? 'خالص' : m2m(r.v)}</div></div>`; }).join('')}</div>`;
   const d = accDues(a), rem = accRem(a), rb = m2bal(rem), paid = accPaid(a);
@@ -13852,22 +13864,22 @@ function m2Party() {
     <button class="m2btn item" onclick="openItem('${p.id}','${a.id}')">${p.type === 'supplier' ? '🛒 فاتورة' : '🧱 بند'}</button>
   </div>
   <div class="m2acts"><button class="m2btn wh" onclick="openBatchPay('${p.id}','${a.id}',true)">▦ سداد جماعي</button><button class="m2btn wh" onclick="m2Stmt('${p.id}','${a.id}')">📄 كشف PDF</button></div>` + hrStrip(p, a) + (p.accounts.some(x => x.items.some(i => i.unit === 'ساعة')) || hrList().some(x => x.pid === p.id) ? `<button class="m2btn wh full" style="margin-bottom:14px" onclick="openHour('','${p.id}','${a.id}')">⏱ سجّل ساعات</button>` : '');
-  /* الدفتر — الأحدث فوق، والرصيد بعد كل حركة زي دفتر اللاب بالظبط */
+  /* الدفتر — الأقدم فوق والأجدد تحت، والرصيد بعد كل حركة زي دفتر اللاب بالظبط */
   const key = p.id + ':' + a.id; if (M2.ledKey !== key) { M2.ledKey = key; M2.ledN = 40; }
-  const _lg = ledger(a), rows = _lg.filter(r => r.k !== 'adj').reverse().concat(_lg.filter(r => r.k === 'adj')), pend = m2pendIds();
-  h += `<div class="m2h"><b>الدفتر <span class="m2tag">${rows.length} حركة</span></b></div>
-  <div class="m2card">${rows.slice(0, M2.ledN).map(r => {
-    if (r.k === 'adj') return `<div class="m2row"><span class="av">±</span><span class="tx"><div class="t">${esc(r.desc)}</div></span><span class="am"><b>${m2m(r.amount)}</b></span></div>`;
+  const rows = ledger(a), pend = m2pendIds(), older = Math.max(0, rows.length - M2.ledN);
+  h += `<div class="m2h"><b>الدفتر <span class="m2tag">${rows.length} حركة</span></b>${rows.length > 6 ? '<a href="javascript:void 0" onclick="m2Last()">↓ آخر حركة</a>' : ''}</div>
+  <div class="m2card" id="m2led">${older ? `<button class="m2more" style="border-bottom:1px solid var(--line)" onclick="m2Older()">↑ اعرض حركات أقدم (${older})</button>` : ''}${rows.slice(older).map(r => {
+    if (r.k === 'adj') return `<div class="m2row" data-rid="adj"><span class="av">±</span><span class="tx"><div class="t">${esc(r.desc)}</div></span><span class="am"><b>${m2m(r.amount)}</b></span></div>`;
     const pay = r.k === 'p', pd = pend.has(r.id);
     const sub = pay ? [m2d(r.date), r.method, r.recv ? 'استلمها ' + r.recv : '', r.cheque ? 'شيك ' + r.cheque : ''].filter(Boolean).join(' · ')
       : [m2d(r.date), num(r.qty) && num(r.price) ? fmt2(r.qty) + ' ' + (r.unit || '') + ' × ' + fmt2(r.price) : '', r.floor, r.loc, num(r.pct) && num(r.pct) != 100 ? 'إنجاز ' + fmt2(r.pct) + '%' : ''].filter(Boolean).join(' · ');
     const kind = pay ? (r.kind === 'advance' ? '<span class="m2tag blue">سلفة</span>' : r.kind === 'sched' ? '<span class="m2tag amber">مؤجل</span>' : '') : (r.extra ? '<span class="m2tag gold">إضافي</span>' : '');
-    return `<a class="m2row ${pd ? 'pend' : ''}" href="javascript:void 0" onclick="${pay ? 'openPay' : 'openItem'}('${p.id}','${a.id}','${r.id}')">
+    return `<a class="m2row ${pd ? 'pend' : ''}" data-rid="${r.id}" href="javascript:void 0" onclick="${pay ? 'openPay' : 'openItem'}('${p.id}','${a.id}','${r.id}')">
       <span class="av ${pay ? 'pay' : 'item'}">${pay ? '💸' : '🧱'}</span>
       <span class="tx"><div class="t wrap">${esc(r.desc || '—')} ${kind}</div><div class="s wrap">${esc(sub)}${pd ? ' · ⏳ لسه ما اتبعتش' : ''}</div></span>
       <span class="am"><b class="${pay ? 'c-emer' : ''}">${pay ? '−' : ''}${m2m(r.amount)}</b><small>الرصيد ${fmt(r.bal)}</small></span>${pay || num(r.cumTo) || num(r.qty) < 0 || a.settled || a.refOnly ? '' : `<button class="m2rep" aria-label="كرّر بتاريخ النهارده" title="كرّر بتاريخ النهارده" onclick="m2Rep(event,'${p.id}','${a.id}','${r.id}')">⧉</button>`}</a>`;
   }).join('') || '<div class="m2empty"><div class="big">📒</div>الحساب لسه فاضي — سجّل أول بند أو سداد</div>'}
-  ${rows.length > M2.ledN ? `<button class="m2more" onclick="M2.ledN+=60;render()">اعرض حركات أقدم (${rows.length - M2.ledN})</button>` : ''}</div>`;
+  </div>${rows.length > 6 ? '<button class="m2btn wh full" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">↑ فوق: الباقي والسداد وباقي الحسابات</button>' : ''}`;
   return h;
 }
 
@@ -14617,15 +14629,30 @@ mobPaint = function () {
   fab.style.display = !hide && ['dash', 'contractor', 'supplier'].indexOf(UI.view) > -1 ? '' : 'none';
 };
 function m2Tab(k) { navStack = []; go(k); }
-function m2Back() { if (goBackNav() === false) m2Tab(m2TabOf(UI.view) === UI.view ? 'dash' : m2TabOf(UI.view)); window.scrollTo(0, 0); }
+function m2Back() { if (goBackNav() === false) m2Tab(m2TabOf(UI.view) === UI.view ? 'dash' : m2TabOf(UI.view)); window.scrollTo(0, 0); m2Last(); }
 mobMore = function () { m2Tab('more'); };
 
 /* بعد كل رسمة: نقفل أي شيت، ونوسّط الحساب المختار في الشريط */
 const _m2render = render;
 render = function () {
+  /* نفس الحساب؟ الشاشة تفضل مكانها بالظبط (المزامنة بترسم لوحدها)، ولو سجّلت حركة جديدة ننزل لها */
+  const key = UI.view + '|' + (UI.pid || '') + '|' + (UI.aid || ''), same = key === M2.rKey && UI.view === 'party', y = window.scrollY;
+  const end = same && y > 0 && y + window.innerHeight >= document.documentElement.scrollHeight - 6;
+  const had = same ? new Set([...document.querySelectorAll('#m2led [data-rid]')].map(e => e.dataset.rid)) : null;
   _m2render.apply(this, arguments);
   m2CloseSheet();
-  const on = document.getElementById('m2accOn'); if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { } }
+  /* نوسّط الحساب المختار في الشريط — بالعرض بس، من غير ما الصفحة نفسها تتحرك */
+  const on = document.getElementById('m2accOn'), st = on && on.parentNode;
+  if (st) { const a = on.getBoundingClientRect(), b = st.getBoundingClientRect(); st.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2); }
+  M2.rKey = UI.view + '|' + (UI.pid || '') + '|' + (UI.aid || '');
+  if (!same) return;
+  window.scrollTo(0, end ? document.documentElement.scrollHeight : y);
+  const nw = [...document.querySelectorAll('#m2led .m2row.pend[data-rid]')].filter(e => !had.has(e.dataset.rid)).pop();
+  if (nw) {
+    const r = nw.getBoundingClientRect(), T = document.getElementById('mtabs'), B = document.getElementById('mbar');
+    if (r.top < (B ? B.offsetHeight : 0) || r.bottom > window.innerHeight - (T ? T.offsetHeight : 0)) nw.scrollIntoView({ block: 'center' });
+    m2Flash(nw);
+  }
 };
 /* خانات الفلوس والكميات: كيبورد أرقام */
 function m2Inputs(root) {
