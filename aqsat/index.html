@@ -451,20 +451,21 @@ async function flushOutbox(){
     e.sent = new Date().toISOString(); V.outbox = outbox; persist();
   }
 }
+let SES = 0;
 async function load(manual){
   if(busy) return;
   if(!CFG || locked){ render(); return; }
-  busy = true; setSync("", "بيحدّث…");
+  const ses = SES; busy = true; setSync("", "بيحدّث…");
   try{
     if(!D){ const cached = V.base; if(cached){ D = cached.data; liveAt = cached.at; render(); } }
-    await flushOutbox();
-    const j = await api("snap_get",{have:liveAt});
+    await flushOutbox(); if(ses!==SES) return;
+    let j = await api("snap_get",{have:D?liveAt:""}); if(ses!==SES) return;
     if(j.data){ D = JSON.parse(j.data); liveAt = j.at; V.base = {data:D,at:liveAt}; persist(); }
-    else if(!j.same && !D){ throw {code:"no_live"}; }
+    else if(!D){ throw {code:"no_live"}; }
     D.settings = D.settings || {};
     const done = new Set(D.webApplied||[]);
     const rej = Object.fromEntries((D.webRejected||[]).map(r=>[r.id,r.why]));
-    const ent = (await api("entries")).entries || [];
+    const ent = (await api("entries")).entries || []; if(ses!==SES) return;
     const seen = new Set();
     pending = [];
     for(const e of ent){ if(!e||!e.id||done.has(e.id)||seen.has(e.id)) continue; seen.add(e.id); pending.push(e); }
@@ -475,11 +476,12 @@ async function load(manual){
     loadErr = null; lastOk = new Date().toISOString(); LS.set("lastOk",lastOk);
     if(manual) toast("اتحدّث ✓");
   }catch(e){
+    if(ses!==SES) return;
     if(e.code==="pw"||e.code==="need_setup"||e.code==="locked"){ busy=false; lockNow(e.code==="need_setup"?"":(e.message||"")); if(e.code==="need_setup"){lockMode="create";render();} return; }
     loadErr = e;
     if(D){ pending = outbox.map(o=>Object.assign({_unsent:!o.sent},o.entry)); }
     if(manual) toast(e.code==="offline"?"مفيش نت — بيعرض آخر نسخة اتحمّلت":"ما اتحدّثش: "+(e.message||e.code));
-  }finally{ busy = false; render(); }
+  }finally{ if(ses===SES){ busy = false; render(); } }
 }
 async function sendEntry(entry){
   entry.id = entry.id || ("w"+Date.now().toString(36)+Math.random().toString(36).slice(2,7));
@@ -552,6 +554,7 @@ function bindLock(){
   });
 }
 async function unlock(pw,fail){
+  SES++; busy=false;
   const r=await openVault(pw);
   if(r==="bad")return fail("كلمة السر غلط.");
   if(r==="new"){ // مفيش نسخة على التليفون — السكربت هو اللي يقول الكلمة صح ولا لأ
@@ -564,6 +567,7 @@ async function unlock(pw,fail){
   persist();showChrome(true);render();load();
 }
 function lockNow(msg){
+  SES++; busy=false; loadErr=null;
   PW=null;VKEY=null;VSALT=null;V={base:null,outbox:[],mine:[]};D=null;liveAt="";pending=[];outbox=[];currentClient=null;tab="home";clientQuery="";
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab==="home"?"page":"false"));
   locked=true;lockMode="enter";lockMsg=msg||"";document.getElementById("sheetRoot").innerHTML="";render();
