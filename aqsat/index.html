@@ -394,7 +394,8 @@ const formatMoneyDisplay=n=>{if(n===""||n===null||n===undefined)return"";const v
 function parseFlexibleDate(input){const a="٠١٢٣٤٥٦٧٨٩";let s=String(input).trim().replace(/[٠-٩]/g,d=>a.indexOf(d));if(!s)return"";const hasSep=/[/\-.\s]/.test(s);const digits=s.replace(/\D/g,"");let dd,mm,yyyy;if(/^\d{4}-\d{2}-\d{2}$/.test(s)){[yyyy,mm,dd]=s.split("-");}else if(!hasSep&&digits.length===8){dd=digits.slice(0,2);mm=digits.slice(2,4);yyyy=digits.slice(4);}else if(!hasSep&&digits.length===6){dd=digits.slice(0,2);mm=digits.slice(2,4);yyyy="20"+digits.slice(4);}else{const p=s.split(/[/\-.\s]+/).filter(Boolean);if(p.length!==3)return"";[dd,mm,yyyy]=p;if(dd.length===4)[dd,yyyy]=[yyyy,dd];if(yyyy.length===2)yyyy="20"+yyyy;}dd=String(dd).padStart(2,"0");mm=String(mm).padStart(2,"0");const d=+dd,m=+mm,y=+yyyy;if(!(y>=1900&&y<=2200&&m>=1&&m<=12&&d>=1&&d<=31))return"";const pr=new Date(`${yyyy}-${mm}-${dd}T00:00:00`);if(pr.getMonth()+1!==m||pr.getDate()!==d)return"";return`${yyyy}-${mm}-${dd}`;}
 const dmy = iso => iso ? String(iso).slice(0,10).split("-").reverse().join("-") : "—";
 const dmh = iso => `<bdi class="d">${dmy(iso)}</bdi>`;
-const money = n => (Math.round((+n||0)*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
+const money = n => {const v=Math.round((+n||0)*100)/100;return v.toLocaleString("en-US",Number.isInteger(v)?{}:{minimumFractionDigits:2,maximumFractionDigits:2});};
+function nowLocal(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${todayISO()}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ئ]/g,"ي").replace(/ؤ/g,"و").toLowerCase().trim();
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
@@ -443,7 +444,7 @@ async function api(op, body, cfg){
 function parseCode(raw){
   raw = String(raw||"").trim();
   const m = /^(https:\/\/script\.google\.com\/macros\/s\/[^#?\s]+\/exec)(?:\?[^#]*)?#(.+)$/.exec(raw);
-  return m ? {url:m[1], key:decodeURIComponent(m[2])} : null;
+  return m ? {url:m[1], key:(k=>{try{return decodeURIComponent(k);}catch(e){return k;}})(m[2])} : null;
 }
 async function flushOutbox(){
   for(const e of outbox.filter(x=>!x.sent)){
@@ -485,7 +486,7 @@ async function load(manual){
 }
 async function sendEntry(entry){
   entry.id = entry.id || ("w"+Date.now().toString(36)+Math.random().toString(36).slice(2,7));
-  entry.at = entry.at || new Date().toISOString().slice(0,19);
+  entry.at = entry.at || nowLocal();
   entry.via = "phone";
   outbox.push({entry,sent:null}); V.outbox = outbox;
   const mine = (V.mine||[]).slice(-50); mine.push(entry); V.mine = mine; persist();
@@ -556,7 +557,11 @@ function bindLock(){
 async function unlock(pw,fail){
   SES++; busy=false;
   const r=await openVault(pw);
-  if(r==="bad")return fail("كلمة السر غلط.");
+  if(r==="bad"){ // يا إما غلط، يا إما اتغيرت من جهاز تاني والنسخة اللي هنا متشفّرة بالقديمة — السكربت هو اللي يقول
+    PW=pw;try{await api("ping");}catch(x){PW=null;return fail(x.code==="locked"?x.message:x.code==="offline"?"كلمة السر غلط (ومفيش نت نتأكد لو كانت اتغيرت).":"كلمة السر غلط.");}
+    LS.set("vaultOld",LS.get("vault"));LS.del("vault");await openVault(pw);
+    setTimeout(()=>toast("كلمة السر اتغيرت من جهاز تاني — لو كنت مسجّل حاجة هنا من غير نت قبلها راجعها"),1500);
+  }
   if(r==="new"){ // مفيش نسخة على التليفون — السكربت هو اللي يقول الكلمة صح ولا لأ
     PW=pw;try{await api("ping");}catch(x){PW=null;VKEY=null;
       if(x.code==="pw"||x.code==="locked")return fail(x.message);
@@ -674,6 +679,9 @@ function payForm(c,pre){
     const amt=mval(f.pAmt);if(amt<=0)throw new Error("اكتب المبلغ.");
     const d=parseFlexibleDate(f.pDate.value);if(!d)throw new Error("التاريخ مش صح — اكتبه يوم-شهر-سنة، مثلًا 16102026.");
     const rem=insts(c.id).reduce((s,i)=>s+left(i),0);if(amt>rem+0.01)throw new Error(`المبلغ أكبر من كل المتبقي على العميل (${money(rem)}).`);
+    if(d>todayISO())throw new Error("تاريخ الدفع لسه ماجاش — راجعه.");
+    const dup=pending.find(p=>p.type==="payment"&&!p._rejected&&p.clientId===c.id&&Math.abs(p.amount-amt)<0.01&&p.date===d);
+    if(dup&&!f._dupOk){f._dupOk=1;throw new Error("فيه دفعة بنفس المبلغ والتاريخ للعميل ده اتبعتت ومستنية اللاب. لو دي دفعة تانية فعلاً دوس «سجّل» كمان مرة.");}
     return {type:"payment",clientId:c.id,instId:f.pInst.value||null,amount:amt,date:d,method:f.pMethod.value,chequeNo:f.pChq.value.trim()};
   });
   const f=document.getElementById("sheetForm");f.pInst.addEventListener("change",()=>{const i=find(D.installments,f.pInst.value);if(i)f.pAmt.value=formatMoneyDisplay(left(i));});
@@ -707,7 +715,7 @@ function chequeStatusForm(ch,st){
   openSheet(`<h3>الشيك ${label}</h3><div class="sub">${esc(chequeLine(ch,true))}</div>
   ${st==="cleared"?`<p class="note">هيتسجل دفعة ${money(ch.amount)} ج على أقساط ${esc(c?c.name:"")} بتاريخ الصرف.</p>`:st==="bounced"?`<p class="note">لو كان متسجل «اتصرف» قبل كده، الدفعة بتتشال من الأقساط.</p>`:""}
   <div class="form"><label class="f" for="sDate">التاريخ<input id="sDate" class="date" value="${dmy(todayISO())}"></label></div>`,f=>{
-    const d=parseFlexibleDate(f.sDate.value);if(!d)throw new Error("التاريخ مش صح.");
+    const d=parseFlexibleDate(f.sDate.value);if(!d)throw new Error("التاريخ مش صح.");if(d>todayISO())throw new Error("التاريخ لسه ماجاش.");
     return {type:"cheque_status",chequeId:ch.id,clientId:ch.clientId,status:st,date:d};
   });
 }
@@ -840,7 +848,13 @@ function showChrome(on){document.querySelector("nav.tabbar").hidden=!on;document
 
 /* ---------- الرسم ---------- */
 const SUBTAB = {cheques:"more",reports:"more"};
+/* التحديث التلقائي مايمسحش اللي بتكتبه ولا يقفل الكيبورد */
 function render(){
+  const a=document.activeElement,mn=document.getElementById("main"),k=a&&a.id&&a.tagName==="INPUT"&&mn.contains(a)&&!locked?{id:a.id,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
+  draw();
+  if(k&&!locked){const n=document.getElementById(k.id);if(n&&n!==document.activeElement){n.value=k.v;n.focus({preventScroll:true});try{n.setSelectionRange(k.s,k.e);}catch(e){}}}
+}
+function draw(){
   syncState();
   const m=document.getElementById("main");
   if(CFG&&locked){showChrome(false);setSync("bad","مقفول 🔒");m.innerHTML=lockView();bindLock();bindCommon();return;}
