@@ -12847,7 +12847,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-28-m14';
+const MOB_VER = '2026-12-28-m15';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -13448,7 +13448,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    كل الأرقام جاية من نفس دوال الحساب بتاعة اللاب (partyTotals, accRem, ledger, projectStats…) —
    مفيش ولا معادلة هنا. والحارس والمزامنة زي ما هم بالحرف. */
 const M2_VER = 'm2-2026-11-16';
-const M2 = { q: '', f: 'open', proj: '', type: '', allAl: false, ledN: 40, ledKey: '', sort: 'new' };
+const M2 = { q: '', f: 'all', proj: '', type: '', allAl: false, ledN: 40, ledKey: '', sort: 'new' };
 /* الدفتر زي اللاب: الأقدم فوق والأجدد تحت، وأول ما الحساب يتفتح الشاشة تبقى على آخر حركة */
 jumpLastSoon = function () { m2Last(); };
 function m2Last() {
@@ -13811,13 +13811,13 @@ function m2ListBody(type) {
       || `<div class="m2empty"><div class="big">${M2.q ? '🔍' : '✅'}</div>${M2.q ? 'مفيش حد بالاسم ده' : M2.f === 'open' ? 'مفيش حد ليه باقي' : 'مفيش'}</div>`}</div>`;
 }
 function m2List(type) {
-  if (M2.type !== type) { M2.type = type; M2.q = ''; M2.f = 'open'; }
+  if (M2.type !== type) { M2.type = type; M2.q = ''; M2.f = 'all'; }      // زي اللاب: الكل ظاهر حتى الخالص
   const d = m2ListData(type), projs = m2projList().filter(n => n !== UNASSIGNED);
   const chip = (k, t) => `<button class="${M2.f === k && !M2.q ? 'on' : ''}" onclick="M2.f='${k}';M2.q='';render()">${t}</button>`;
   return `<div class="m2search"><div class="in">${M2I.search}
       <input id="m2q" type="search" enterkeyhint="search" autocomplete="off" placeholder="دوّر بالاسم أو الصنف…" value="${esc(M2.q)}"
         oninput="M2.q=this.value;document.getElementById('m2list').innerHTML=m2ListBody('${type}')"></div>
-    <div class="m2chips">${chip('open', 'ليهم باقي (' + d.owed + ')')}${chip('all', 'الكل (' + d.all + ')')}${chip('done', 'خالصين')}
+    <div class="m2chips">${chip('all', 'الكل (' + d.all + ')')}${chip('open', 'ليهم باقي (' + d.owed + ')')}${chip('done', 'خالصين')}
       <span class="sep"></span>
       ${projs.map(n => `<button class="${M2.proj === n ? 'on' : ''}" onclick="M2.proj=M2.proj==='${m2q(n)}'?'':'${m2q(n)}';render()">${esc(n)}</button>`).join('')}</div></div>
   <select class="m2sort" onchange="partySortSet('${type}',this.value)" aria-label="الترتيب">${Object.entries(PARTY_SORTS).map(([k, v]) => `<option value="${k}" ${partySortOf(type) === k ? 'selected' : ''}>↕ ترتيب: ${v}</option>`).join('')}</select>
