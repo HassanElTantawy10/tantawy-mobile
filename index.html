@@ -908,6 +908,18 @@ table.mcards td:first-child{font-size:15.5px;color:var(--navy);padding-bottom:7p
 @media screen{html.dark .cus-wrap{background:#2A2210;border-color:#92400E}html.dark .cus-hint{color:#FCD34D}}
 .im-hint{font-size:12px;color:#1E40AF;background:#EFF6FF;border-radius:6px;padding:3px 8px;margin-top:4px;line-height:1.7}
 @media screen{html.dark .im-hint{background:#172554;color:#BFDBFE}}
+/* ================= برنامج واحد: الحسابات | المخازن | العهدة ================= */
+.m3sw,#m3host{display:none}
+body.m3{--safeT:calc(env(safe-area-inset-top,0px) + 46px)}
+body.m3 .m3sw{display:flex;position:fixed;top:0;inset-inline:0;z-index:72;height:calc(env(safe-area-inset-top,0px) + 46px);padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 4px;gap:5px;background:#13294A}
+.m3sw button{flex:1;min-width:0;border:0;border-radius:11px;background:rgba(255,255,255,.09);color:#C9D6E6;font:inherit;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.m3sw button.on{background:var(--gold);color:#2B2000}
+body.m3-on{overflow:hidden}
+body.m3-on #m3host{display:block;position:fixed;inset-inline:0;top:calc(env(safe-area-inset-top,0px) + 46px);bottom:0;z-index:71;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+#m3host iframe{display:none;position:relative;z-index:1;border:0;width:100%;height:100%}#m3host iframe.on{display:block}
+.m3wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:700}
+@media print{.m3sw,#m3host{display:none !important}body.m3p>*:not(#m3p){display:none !important}#m3p{display:block !important}}
+#m3p{display:none}
 </style>
 </head>
 <body>
@@ -12847,7 +12859,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-28-m15';
+const MOB_VER = '2026-12-30-m16';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
@@ -13952,7 +13964,7 @@ function m2More() {
   <div class="m2card">
     ${row('💳', 'p', 'مصروفات عمومية', '', "go('expenses')")}
     ${row('👷', 'y', 'العمالة اليومية', '', "go('labor')")}
-    ${row('🎒', 'b', 'العُهد', '', "go('custody')")}
+    ${row('🎒', 'b', 'العهدة', 'عهد الناس ومصاريفها', (DB.custody || []).length ? "go('custody')" : "m3Open('cu')")}
     ${row('💰', 'g', 'الإيرادات', '', "go('income')")}
   </div>
   <div class="m2h"><b>المشاريع والأسعار</b></div>
@@ -14661,6 +14673,60 @@ function m2Inputs(root) {
   root.querySelectorAll('input[data-date]:not([inputmode])').forEach(i => i.setAttribute('inputmode', 'numeric'));
 }
 (function () { const el = document.getElementById('modalRoot'); if (el) new MutationObserver(() => m2Inputs(el)).observe(el, { childList: true, subtree: true }); })();
+
+/* ================= برنامج واحد: الحسابات | المخازن | العهدة (m3) =================
+   شريط فوق بيبدّل بين التلاتة. المخازن (‎../altantawy-store/‎) والعهدة (‎custody/‎) بيتفتحوا جوه البرنامج بنفس كودهم ومزامنتهم،
+   وكلمة سر واحدة بتقفل الكل: كلمة سر الموبايل. اللي بيتفتح بيفضل شغال في الخلفية عشان مزامنته ماتقفش. */
+const M3 = { on: '', T: [['', '👥', 'الحسابات'], ['st', '📦', 'المخازن'], ['cu', '🎒', 'العهدة']], SRC: { st: '../altantawy-store/index.html', cu: 'custody/index.html' }, fr: {}, co: 'main',
+  /* الشركات للمخازن والعهدة. الحسابات اللي على الموبايل حسابات الشركة الأساسية بس، فالرجوع ليها بيرجّع الشركة الأساسية */
+  COS: { main: 'شركة الطنطاوي', cmvx1rll4: 'EBC', cmxadtky6: 'Archivest' } };
+const m3Ok = () => !!(PL.ok && !locked && PL.rec && MOB.base);
+function m3Host() {
+  let h = document.getElementById('m3host'); if (h) return h;
+  const s = document.createElement('div'); s.id = 'm3sw'; s.className = 'm3sw no-print'; document.body.appendChild(s);
+  h = document.createElement('div'); h.id = 'm3host'; h.className = 'no-print'; h.innerHTML = '<div class="m3wait">بيفتح…</div>'; document.body.appendChild(h); return h;
+}
+function m3Open(k, quiet) {
+  if (!m3Ok()) return; const h = m3Host();
+  if (k && !M3.fr[k]) { const f = document.createElement('iframe'); f.title = M3.T.find(x => x[0] === k)[2]; f.src = M3.SRC[k]; h.appendChild(f); M3.fr[k] = f; }
+  if (quiet) return;
+  if (k) { try { if (document.activeElement) document.activeElement.blur(); closeModal(); m2CloseSheet(); localStorage.setItem('m3_used_' + k, '1'); } catch (e) { } }
+  M3.on = k; if (!k) m3SetCo('main'); else m3Tell(k); m3Paint();
+}
+/* شركة واحدة مفتوحة في الاتنين: اللي تختارها في المخازن هي اللي في العهدة */
+function m3SetCo(id) { if (M3.co === id) return; M3.co = id; ['st', 'cu'].forEach(m3Tell); }
+function m3Tell(k) { try { const w = M3.fr[k] && M3.fr[k].contentWindow; if (w && w.__emCo) w.__emCo(M3.co); } catch (e) { logErr('m3co', e.message); } }
+function m3Cos() { const r = Object.assign({}, M3.COS); try { const w = M3.fr.st && M3.fr.st.contentWindow; if (w && w.__emCos) w.__emCos().forEach(c => { r[c.id] = c.name; }); } catch (e) { } return Object.keys(r).map(id => ({ id, name: r[id] })); }
+function m3Paint() {
+  const ok = m3Ok(); m3Host(); document.body.classList.toggle('m3', ok); document.body.classList.toggle('m3-on', ok && !!M3.on);
+  Object.keys(M3.fr).forEach(k => M3.fr[k].classList.toggle('on', k === M3.on));
+  const s = document.getElementById('m3sw'), t = M3.T.map(([k, i, n]) => `<button type="button" class="${k === M3.on ? 'on' : ''}" onclick="m3Open('${k}')"><span>${i}</span>${n}</button>`).join('');
+  if (s._t !== t) { s._t = t; s.innerHTML = t; }
+}
+/* اللي المخازن والعهدة محتاجينه من هنا */
+window.__m3 = {
+  ok: m3Ok, lock: () => { M3.on = ''; plLockNow(); m3Paint(); }, go: k => m3Open(k || ''), co: () => M3.co, setCo: id => m3SetCo(id), cos: m3Cos,
+  /* الطباعة من جوه إطار على الآيفون مش مضمونة، فالورقة بتتطبع من هنا بستايلها هي */
+  print: (css, html, title) => {
+    let b = document.getElementById('m3p'); if (b) b.remove(); b = document.createElement('div'); b.id = 'm3p'; document.body.appendChild(b);
+    const r = b.attachShadow({ mode: 'open' }), old = document.title;
+    r.innerHTML = '<style>' + css.replace(/:root\b/g, ':host').replace(/\bbody\.printing\b/g, '.pb').replace(/(^|[},\s])(html,\s*)?body\s*\{/g, '$1.pb{') + '\n.pb{background:#fff;padding:0;direction:rtl}.pb #printArea{display:block !important}</style><div class="pb printing" dir="rtl"><div id="printArea">' + html + '</div></div>';
+    document.body.classList.add('m3p'); document.title = title || old;
+    setTimeout(() => { try { window.print(); } finally { setTimeout(() => { document.body.classList.remove('m3p'); document.title = old; b.remove(); }, 1500); } }, 150);
+  }
+};
+const _m3Paint0 = mobPaint; mobPaint = function () { _m3Paint0.apply(this, arguments); try { m3Paint(); } catch (e) { logErr('m3', e.message); } };
+const _m3Lock = showLockScreen; showLockScreen = async function () { const r = await _m3Lock.apply(this, arguments); m3Paint(); return r; };
+const _m3Open0 = plOpen; plOpen = function () { const r = _m3Open0.apply(this, arguments); m3Paint(); setTimeout(() => { try { ['st', 'cu'].forEach(k => { if (localStorage.getItem('m3_used_' + k)) m3Open(k, true); }); } catch (e) { } }, 4000); return r; };
+/* «نسيت كلمة السر»: المسح بينسى كمان إن المخازن والعهدة مفتوحين هنا، فكل واحد يطلب كلمة سره تاني (بياناتهم ومزامنتهم زي ما هي) */
+const _m3Wipe = plWipe; plWipe = async function () { if (($('#plWipe').value || '').trim() === 'امسح') ['alt_emOk', 'custody_m_emOk', 'custody_m_unlock', 'm3_used_st', 'm3_used_cu'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { } }); return _m3Wipe.apply(this, arguments); };
+/* زرار/سحبة الرجوع: جوه المخازن والعهدة بيرجع فيهم الأول، وبعدين للحسابات */
+const _m3Back = window.__goBack; window.__goBack = function () {
+  if (!M3.on || !m3Ok()) return _m3Back.apply(this, arguments);
+  let done = false; try { const w = M3.fr[M3.on].contentWindow; done = !!(w.__emBack && w.__emBack()); } catch (e) { }
+  if (!done) m3Open('');
+  try { history.pushState({ m3: 1 }, ''); } catch (e) { }          // الحسابات تفضل مكانها
+};
 </script>
 </body>
 </html>

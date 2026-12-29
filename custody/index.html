@@ -542,11 +542,11 @@ kbd{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
 
 /* ---------- الموبايل: نفس الهوية، شكل مختلف (دليل التصميم §9) ---------- */
 html,body{overscroll-behavior-y:contain}
-body{padding:calc(54px + env(safe-area-inset-top)) 0 calc(62px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body{padding:calc(54px + var(--sT)) 0 calc(62px + var(--sB));-webkit-tap-highlight-color:transparent}
 input,select,textarea{font-size:16px !important}
 .money{font-size:18px !important}
 .btn{min-height:38px}
-.mbar{position:fixed;top:0;inset-inline:0;z-index:40;background:var(--slate);color:#fff;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:10px}
+.mbar{position:fixed;top:0;inset-inline:0;z-index:40;background:var(--slate);color:#fff;height:calc(54px + var(--sT));padding:var(--sT) 12px 0;display:flex;align-items:center;gap:10px}
 .mbar img{width:34px;height:34px;border-radius:9px;flex:0 0 34px}
 .mbar .mt{flex:1;min-width:0;line-height:1.25}
 .mbar .mt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -557,7 +557,7 @@ input,select,textarea{font-size:16px !important}
 .msync.busy i{background:var(--gold);animation:pulse 1s infinite}
 .msync.err i{background:#EF4444}
 @keyframes pulse{50%{opacity:.3}}
-.mtabs{position:fixed;bottom:0;inset-inline:0;z-index:40;background:#fff;border-top:1px solid var(--line);height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr)}
+.mtabs{position:fixed;bottom:0;inset-inline:0;z-index:40;background:#fff;border-top:1px solid var(--line);height:calc(62px + var(--sB));padding-bottom:var(--sB);display:grid;grid-template-columns:repeat(5,1fr)}
 .mtabs button{border:none;background:none;font-family:inherit;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;position:relative}
 .mtabs button .i{font-size:19px;line-height:1}
 .mtabs button.on{color:var(--navy)}
@@ -577,7 +577,7 @@ input,select,textarea{font-size:16px !important}
 .mrow:last-child{border:none}
 .mrow.tot{font-weight:800;border-top:1px solid #CBD5E1;border-bottom:none;margin-top:4px;padding-top:7px}
 .mbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.mbtns.sticky{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0;margin:0;z-index:5}
+.mbtns.sticky{position:sticky;bottom:calc(66px + var(--sB));background:var(--bg);padding:10px 0;margin:0;z-index:5}
 .mbtns.sticky .btn{flex:1;justify-content:center;min-height:44px;font-size:14px}
 .btn.wide{width:100%;justify-content:center;margin-top:8px}
 .mchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
@@ -595,8 +595,8 @@ input,select,textarea{font-size:16px !important}
 .mm3{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px;gap:8px}
 .mflash{animation:mflash 2.4s ease-out}
 @keyframes mflash{0%,45%{background:#FDE68A}100%{background:inherit}}
-.mfab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));inset-inline-start:16px;width:54px;height:54px;border-radius:50%;border:none;background:var(--gold);color:#3F2E00;font-size:28px;font-weight:800;box-shadow:0 6px 16px rgba(201,162,39,.5);z-index:30}
-.mtabs2{position:sticky;top:calc(54px + env(safe-area-inset-top));background:var(--bg);z-index:10;margin:0 -12px 10px;padding:0 12px;overflow-x:auto;flex-wrap:nowrap}
+.mfab{position:fixed;bottom:calc(76px + var(--sB));inset-inline-start:16px;width:54px;height:54px;border-radius:50%;border:none;background:var(--gold);color:#3F2E00;font-size:28px;font-weight:800;box-shadow:0 6px 16px rgba(201,162,39,.5);z-index:30}
+.mtabs2{position:sticky;top:calc(54px + var(--sT));background:var(--bg);z-index:10;margin:0 -12px 10px;padding:0 12px;overflow-x:auto;flex-wrap:nowrap}
 .mtabs2 button{flex:1 0 auto}
 .mform .f{margin-bottom:11px}
 .grid2m{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -608,10 +608,10 @@ input,select,textarea{font-size:16px !important}
 .tpl-chip{flex:0 0 auto;padding:6px 12px;font-size:13px}
 /* النوافذ بتطلع من تحت وبعرض الشاشة */
 .ov{align-items:flex-end;padding:0}
-.modal{max-width:100% !important;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.modal{max-width:100% !important;border-radius:18px 18px 0 0;padding-bottom:var(--sB)}
 .modal-b{max-height:70vh}
 .modal-f .btn{flex:1;justify-content:center;min-height:44px}
-.toast{bottom:calc(76px + env(safe-area-inset-bottom));inset-inline:16px;justify-content:center}
+.toast{bottom:calc(76px + var(--sB));inset-inline:16px;justify-content:center}
 .lock{padding:16px}
 .lock-box{padding:26px 20px}
 .co-item{min-height:52px}
@@ -628,6 +628,8 @@ td,th{font-size:13.5px}
   html[data-theme=dark] .mbar{background:#060B16}
 }
 
+:root{--sT:env(safe-area-inset-top,0px);--sB:env(safe-area-inset-bottom,0px)}html.emm{--sT:0px;--sB:0px}
+html.emm .mbar{background:linear-gradient(180deg,#13294A,#1B3A5C) !important}html.emm .mbar img{display:none}html.emm .mbar{height:50px}html.emm body{padding-top:50px}html.emm .mtabs2{top:50px}
 </style>
 </head>
 <body>
@@ -644,6 +646,11 @@ const APP_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACL
    برنامج العهدة — شركة الطنطاوي
    الأساسيات: أدوات، خانات ذكية، نوافذ، تخزين، كلمات السر، تراجع، سلة
    ===================================================================== */
+/* ================= جوه برنامج موبايل الحسابات =================
+   نفس الصفحة دي بتشتغل لوحدها زي الأول، ولما تتفتح من جوه برنامج الحسابات (نفس الموقع) بتستخدم قفله وطباعته. */
+const EMM = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin && window.parent.__m3 || null; } catch (e) { return null; } })();
+const emmOk = () => { try { return !!(EMM && EMM.ok()); } catch (e) { return false; } };
+if (EMM) document.documentElement.classList.add('emm');
 const APP_VER = '1.4';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1193,6 +1200,7 @@ const emptyBase = () => ({ projects: [], people: [], parties: [], contracts: {},
 const hm = s => { const m = /^(\d{1,2}):(\d{2})/.exec(String(s || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; };
 function isDark() {
   const u = DB.ui; if (u.theme === 'dark') return true; if (u.theme === 'light') return false;
+  if (EMM) { try { return window.parent.document.documentElement.classList.contains('dark'); } catch (e) { return false; } }
   const f = hm(u.from), t = hm(u.to), d = new Date(), m = d.getHours() * 60 + d.getMinutes();
   return f > t ? (m >= f || m < t) : (m >= f && m < t);
 }
@@ -1318,7 +1326,7 @@ function screenLink(msg) {
   $('#mApp').innerHTML = `<div class="lock"><div class="lock-box">
     <div class="lb-head"><img src="${APP_ICON}" alt="" style="width:80px;border-radius:18px"></div>
     <h2>برنامج العهدة — الموبايل</h2><p>اربط التليفون بالبرنامج اللي على اللاب</p>
-    <div class="note">على اللاب: الإعدادات ← 📱 الربط مع الموبايل ← «انسخ لينك الموبايل». ابعته لنفسك على واتساب وافتحه من هنا، أو الصق كود الربط تحت.</div>
+    <div class="note">على اللاب: الإعدادات ← 📱 الربط مع الموبايل ← «انسخ لينك الموبايل». ابعته لنفسك على واتساب وافتحه من هنا، أو الصق كود الربط تحت.${EMM ? '<br>أو من برنامج العهدة القديم على التليفون: المزيد ← «📋 انسخ كود الربط»، والصقه هنا.' : ''}</div>
     <div class="f"><label>كود الربط</label><textarea id="lkCode" rows="3" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec#…"></textarea></div>
     <button class="btn navy wide" id="lkBtn" onclick="doLink()">🔗 اربط</button>
     <div class="lock-err" id="lkErr">${esc(msg || '')}</div></div></div>`;
@@ -1337,8 +1345,23 @@ async function doLink(codeArg) {
   } catch (e) { if (b) { b.disabled = false; b.textContent = '🔗 اربط'; } err(e.message); }
 }
 let loginSel = null;
+/* جوه برنامج الحسابات: عهدة الشركة المختارة بس (زي اللاب). الاسم هو اللي بيربط الشركة هنا بالشركة هناك */
+const nCo = s => norm(s).replace(/[\s.\-_]/g, '').replace(/شركه|company/g, '');
+const sameCo = (a, b) => { const x = nCo(a), y = nCo(b); return !!x && !!y && (x === y || (y.length >= 3 && x.includes(y)) || (x.length >= 3 && y.includes(x))); };
+const emCoName = () => (EMM.cos().find(c => c.id === EMM.co()) || {}).name || '';
+const emMine = () => M.cos.find(c => sameCo(c.name, emCoName()));
+window.__emCo = () => { const c = emMine(); if (!M.cfg || (c && c.id === M.coId)) return; M.coId = null; C = null; M.base = null; loginSel = null; closeModal(); screenLogin(); };
+function coSheet() {
+  if (!EMM) { lsSet('unlock', null); M.coId = null; loginSel = null; return screenLogin(); }
+  modal('عهدة أنهي شركة؟', `<div class="co-list">${EMM.cos().map(c => `<button class="co-item ${c.id === EMM.co() ? 'on' : ''}" onclick="closeModal();EMM.setCo('${esc(c.id)}');__emCo()"><div><div class="cn">${esc(c.name)}</div></div></button>`).join('')}</div>`, '<button class="btn" onclick="closeModal()">إلغاء</button>');
+}
 function screenLogin() {
-  const u = lsGet('unlock', null);
+  let u = lsGet('unlock', null);
+  if (EMM && M.cos.length) {
+    const c = emMine(); loginSel = c ? c.id : ''; if (u && u.coId !== loginSel) u = null;
+    if (!c) { $('#mApp').innerHTML = `<div class="lock"><div class="lock-box"><h2>${esc(emCoName())}</h2><p>الشركة دي لسه مالهاش عهدة على الموبايل.</p><button class="btn navy wide" onclick="coSheet()">🔁 شركة تانية</button></div></div>`; return; }
+    if (emmOk() && lsGet('emOk', []).includes(c.id)) return openCo(c.id);
+  }
   if (u && u.until > Date.now() && M.cos.some(c => c.id === u.coId)) return openCo(u.coId);
   if (!M.cos.length) {
     $('#mApp').innerHTML = `<div class="lock"><div class="lock-box"><div class="lb-head"><img src="${APP_ICON}" alt="" style="width:80px;border-radius:18px"></div>
@@ -1351,10 +1374,10 @@ function screenLogin() {
   $('#mApp').innerHTML = `<div class="lock"><div class="lock-box">
     <div class="lb-head"><img src="${APP_ICON}" alt="" style="width:80px;border-radius:18px"></div>
     <h2>برنامج العهدة</h2><p>${sel ? 'اكتب كلمة سر الشركة (نفس بتاعة اللاب)' : 'اختار الشركة'}</p>
-    <div class="co-list">${M.cos.map(c => `<button class="co-item ${c.id === loginSel ? 'on' : ''}" onclick="loginSel='${c.id}';screenLogin()"><div><div class="cn">${esc(c.name)}</div><div class="cs">${c.at ? 'آخر نسخة من اللاب ' + dspTime(c.at) : 'لسه مااتبعتش نسخة'}</div></div></button>`).join('')}</div>
+    <div class="co-list">${(EMM ? M.cos.filter(c => c.id === loginSel) : M.cos).map(c => `<button class="co-item ${c.id === loginSel ? 'on' : ''}" onclick="loginSel='${c.id}';screenLogin()"><div><div class="cn">${esc(c.name)}</div><div class="cs">${c.at ? 'آخر نسخة من اللاب ' + dspTime(c.at) : 'لسه مااتبعتش نسخة'}</div></div></button>`).join('')}</div>
     ${sel ? `<input type="password" class="pw" id="lgPw" placeholder="كلمة السر" autocomplete="current-password">
-      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="lgRem" checked style="width:auto"> افتكرني على التليفون ده 30 يوم</label>
-      <button class="btn navy wide" id="lgBtn" onclick="doLogin()">🔓 دخول</button>` : ''}
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500${EMM ? ';display:none' : ''}"><input type="checkbox" id="lgRem" ${EMM ? '' : 'checked'} style="width:auto"> افتكرني على التليفون ده 30 يوم</label>${EMM ? '<div class="hint-k" style="margin-top:8px">مرة واحدة بس. بعد كده بتفتح بكلمة سر برنامج الحسابات.</div>' : ''}
+      <button class="btn navy wide" id="lgBtn" onclick="doLogin()">🔓 دخول</button>` : ''}${EMM ? '<button class="btn wide" onclick="coSheet()">🔁 شركة تانية</button>' : ''}
     <div class="lock-err" id="lgErr"></div></div></div>`;
   const pw = $('#lgPw'); if (pw) { pw.focus(); pw.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }); }
 }
@@ -1367,13 +1390,14 @@ async function doLogin() {
   let ok = false; try { ok = await checkPw(pw, co.pw); } catch (e) { $('#lgErr').textContent = 'المتصفح ده مش بيدعم التشفير — افتح من كروم أو سفاري'; }
   if (!ok) { $('#lgBtn').disabled = false; $('#lgBtn').textContent = '🔓 دخول'; if (!$('#lgErr').textContent) $('#lgErr').textContent = 'كلمة السر غلط'; return; }
   if ($('#lgRem').checked) lsSet('unlock', { coId: co.id, until: Date.now() + 30 * 86400000 }); else lsSet('unlock', null);
+  if (emmOk()) { const l = lsGet('emOk', []); if (!l.includes(co.id)) lsSet('emOk', l.concat(co.id)); }
   openCo(co.id);
 }
 function openCo(id) {
   lsSet('lastCo', id); loadCo(id);
   M.view = 'home'; M.sub = {}; render(); refresh(false); autoRefresh();
 }
-function lockApp() { lsSet('unlock', null); M.coId = null; C = null; loginSel = null; screenLogin(); }
+function lockApp() { if (emmOk()) return EMM.lock(); lsSet('unlock', null); M.coId = null; C = null; loginSel = null; screenLogin(); }
 
 /* ---------- الشكل العام ---------- */
 const coName = () => (M.cos.find(c => c.id === M.coId) || (M.base && M.base.co) || { name: '' }).name;
@@ -1398,7 +1422,7 @@ function render() {
   let body = '';
   try { body = (MV[v] || MV.home)(); } catch (e) { logErr('رسم الشاشة', e); body = emptyBox('⚠', 'الشاشة دي فيها مشكلة. ارجع للرئيسية.'); }
   const k = M.outbox.filter(e => e.coId === M.coId && entryState(e) !== 'done').length;
-  $('#mApp').innerHTML = `<header class="mbar">${back}<img src="${APP_ICON}" alt=""><div class="mt"><b>${esc(MV_T[v] ? MV_T[v]() : 'العهدة')}</b><span>${esc(coName())}</span></div><button id="mBarSync" class="msync" onclick="refresh(true)"></button></header>
+  $('#mApp').innerHTML = `<header class="mbar">${back}<img src="${APP_ICON}" alt=""><div class="mt"><b>${esc(MV_T[v] ? MV_T[v]() : 'العهدة')}</b><span ${EMM ? 'onclick="coSheet()" style="cursor:pointer;color:#E9D48A;font-size:12.5px"' : ''}>${esc(coName())}${EMM ? ' ▾' : ''}</span></div><button id="mBarSync" class="msync" onclick="refresh(true)"></button></header>
     <main class="mmain">${body}</main>
     <nav class="mtabs">${TABS.map(([key, ico, t]) => `<button class="${(v === key || (v === 'project' && key === 'projects')) ? 'on' : ''} ${key === 'add' ? 'madd' : ''}" onclick="${key === 'add' ? 'openAdd({})' : `go('${key}')`}"><span class="i">${ico}</span><span>${t}</span>${key === 'out' ? `<em id="mOutBadge" style="${k ? '' : 'display:none'}">${k}</em>` : ''}</button>`).join('')}</nav>`;
   wireInputs($('#mApp'), true);
@@ -1627,13 +1651,15 @@ MV.more = () => {
   return `<div class="mcard"><div class="mch">🔄 المزامنة</div><div class="mrow"><span>الحالة</span><b>${esc(st)}</b></div>${M.err ? `<div class="err-box">${esc(M.err)}</div>` : ''}
       <div class="mrow"><span>آخر نسخة من اللاب</span><b>${M.meta.at ? dspTime(M.meta.at) : '—'}</b></div><div class="mrow"><span>آخر مرة اللاب اتصل</span><b>${M.lapAt ? dspTime(M.lapAt) : '—'}</b></div>
       <button class="btn gold wide" onclick="refresh(true)">🔄 زامن دلوقتي</button></div>
-    <div class="mcard"><div class="mch">🌓 الوضع الغامق</div><div class="meth-tabs">${[['auto', '🌓 بالتوقيت'], ['dark', '🌙 غامق'], ['light', '☀ فاتح']].map(([k, t]) => `<button class="${u.theme === k ? 'on' : ''}" onclick="DB.ui.theme='${k}';lsSet('ui',DB.ui);render()">${t}</button>`).join('')}</div><div class="hint-k">بالتوقيت: غامق من ${esc(u.from)} لحد ${esc(u.to)}</div></div>
+    <div class="mcard"><div class="mch">🌓 الوضع الغامق</div><div class="meth-tabs">${[['auto', EMM ? '🌓 زي الحسابات' : '🌓 بالتوقيت'], ['dark', '🌙 غامق'], ['light', '☀ فاتح']].map(([k, t]) => `<button class="${u.theme === k ? 'on' : ''}" onclick="DB.ui.theme='${k}';lsSet('ui',DB.ui);render()">${t}</button>`).join('')}</div>${EMM ? '' : `<div class="hint-k">بالتوقيت: غامق من ${esc(u.from)} لحد ${esc(u.to)}</div>`}</div>
     <div class="mcard"><div class="mch">🏢 الشركة</div><div class="mrow"><span>${esc(coName())}</span></div>
-      <div class="mbtns">${M.cos.length > 1 ? `<button class="btn" onclick="lsSet('unlock',null);M.coId=null;loginSel=null;screenLogin()">🔁 تبديل الشركة</button>` : ''}<button class="btn" onclick="lockApp()">🔒 قفل</button></div></div>
-    <div class="mcard"><div class="mch">📲 على الشاشة الرئيسية</div><div class="hint-k">آيفون: زرار المشاركة ⬆ ← «Add to Home Screen». أندرويد: ⋮ ← «Add to Home screen» أو «Install app». بيفتح زي البرنامج ومن غير نت كمان.</div></div>
-    <div class="mcard"><div class="mch">⚙ الربط</div><div class="hint-k">التليفون ده مربوط بسكربت جوجل بتاع العهدة. لو فصلته هتحتاج لينك الموبايل تاني من اللاب.</div><button class="btn danger" onclick="unlink()">افصل الربط من التليفون ده</button></div>
+      <div class="mbtns">${EMM || M.cos.length > 1 ? `<button class="btn" onclick="coSheet()">🔁 تبديل الشركة</button>` : ''}<button class="btn" onclick="lockApp()">🔒 قفل</button></div></div>
+    <div class="mcard" ${EMM ? 'style="display:none"' : ''}><div class="mch">📲 على الشاشة الرئيسية</div><div class="hint-k">آيفون: زرار المشاركة ⬆ ← «Add to Home Screen». أندرويد: ⋮ ← «Add to Home screen» أو «Install app». بيفتح زي البرنامج ومن غير نت كمان.</div></div>
+    <div class="mcard"><div class="mch">⚙ الربط</div><div class="hint-k">التليفون ده مربوط بسكربت جوجل بتاع العهدة. لو فصلته هتحتاج لينك الموبايل تاني من اللاب.</div><button class="btn" style="margin:0 0 8px" onclick="copyLink()">📋 انسخ كود الربط</button> <button class="btn danger" onclick="unlink()">افصل الربط من التليفون ده</button></div>
     <div class="hint-k" style="text-align:center">برنامج العهدة — موبايل ${MVER}</div>`;
 };
+/* عشان تربط العهدة جوه برنامج الحسابات من غير ما ترجع للاب */
+async function copyLink() { const t = M.cfg.url + '#' + M.cfg.key; try { await navigator.clipboard.writeText(t); toast('كود الربط اتنسخ ✓ — الصقه في العهدة جوه برنامج الحسابات', 'ok'); } catch (e) { modal('كود الربط', `<div class="note">الكود ده سري. انسخه والصقه في العهدة جوه برنامج الحسابات.</div><textarea rows="4" dir="ltr" readonly onclick="this.select()">${esc(t)}</textarea>`, '<button class="btn" onclick="closeModal()">قفل</button>'); } }
 function unlink() {
   const pend = M.outbox.filter(e => entryState(e) === 'local').length;
   askYesNo('فصل الربط', `هيتمسح الربط والبيانات من التليفون ده.${pend ? `<div class="warn-box">⚠ فيه ${pend} حركة لسه مااتبعتش وهتضيع!</div>` : ''}`, () => {
@@ -1643,6 +1669,8 @@ function unlink() {
 }
 const dspTime = iso => { if (!iso) return '—'; const d = new Date(iso); if (isNaN(d)) return String(iso).replace('T', ' ').slice(0, 16); return dsp(iso.slice(0, 10)) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
+/* زرار الرجوع جوه برنامج الحسابات: true = اتصرفنا هنا */
+window.__emBack = () => { if ($('#modalRoot').innerHTML) { closeModal(); return true; } if (M.coId && C && M.view !== 'home') { go('home'); return true; } return false; };
 /* ---------- التشغيل ---------- */
 (function init() {
   applyTheme();
