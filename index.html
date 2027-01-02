@@ -2159,8 +2159,38 @@ function wDelta(a, r) {
   if (a.mode !== 'lump') return num(r.net);
   return r.extra ? num(r.net) : -(num(r.retention) + num(r.advanceDeduction) + num(r.deductions));
 }
+/* ترتيب اليوم الواحد (طلب المستخدم): كل بند وتحته سداده على طول، وبعده البند اللي بعده بترتيب التسجيل.
+   السداد بيتعرف على بنده من «دفعة عن …» أو من نفس المبلغ؛ واللي مش لبند معيّن بيفضل في آخر اليوم. عرض بس — مفيش بيانات بتتغيّر. */
+function ledDays(a, rows, entry) {
+  const t4 = id => parseInt(String(id || '').slice(-4), 36) || 0, near = (x, y) => Math.abs(t4(x.id) - t4(y.id)) < 50;
+  const eq = (x, y) => Math.abs(num(x) - num(y)) < 0.01, tx = s => String(s || '').trim();
+  const sp = {}; a.payments.forEach(p => { if (p.split) sp[p.id] = p.split; });
+  const days = {}; entry.forEach(r => { if (r.date) (days[r.date] = days[r.date] || []).push(r); });
+  const done = {}, out = [];
+  rows.forEach(r => {
+    if (!r.date) { out.push(r); return; }
+    if (done[r.date]) return; done[r.date] = 1;
+    const D = days[r.date], W = D.filter(x => x.k === 'w'), Y = D.filter(x => x.k === 'p');
+    if (W.length < 2 || !Y.length) { out.push(...W, ...Y); return; }
+    const at = new Map(W.map(w => [w, []])), used = new Set();
+    const put = (w, y) => { [].concat(y).forEach(q => { at.get(w).push(q); used.add(q); }); };
+    const free = w => !w.ret && !at.get(w).length;
+    const pays = () => Y.filter(y => !used.has(y) && y.kind === 'pay' && !/^مرتجع/.test(tx(y.desc)));
+    const isOf = (y, w) => tx(y.desc) === 'دفعة عن ' + tx(w.desc) || (tx(w.desc) && tx(y.desc) === tx(w.desc));
+    /* من الأوضح للأقل وضوح: اتسجلوا مع بعض، نفس الاسم والمبلغ، نفس الاسم، نفس المبلغ */
+    pays().forEach(y => { const w = W.find(w => free(w) && near(w, y) && tx(y.desc) === 'دفعة عن ' + tx(w.desc)); if (w) put(w, y); });
+    pays().forEach(y => { const w = W.find(w => free(w) && isOf(y, w) && (eq(w.amount, y.amount) || eq(w.net, y.amount))); if (w) put(w, y); });
+    pays().forEach(y => { const L = W.filter(w => !w.ret && isOf(y, w)); if (L.length) put(L.find(free) || L[L.length - 1], y); });
+    const gr = {}; pays().forEach(y => { if (sp[y.id]) (gr[sp[y.id]] = gr[sp[y.id]] || []).push(y); });
+    Object.keys(gr).forEach(k => { const s = gr[k].reduce((t, y) => t + y.amount, 0), w = W.find(w => free(w) && (eq(w.amount, s) || eq(w.net, s))); if (w) put(w, gr[k]); });
+    pays().forEach(y => { const w = W.find(w => free(w) && y.amount > 0 && (eq(w.amount, y.amount) || eq(w.net, y.amount))); if (w) put(w, y); });
+    W.forEach(w => out.push(w, ...at.get(w)));
+    out.push(...Y.filter(y => !used.has(y)));
+  });
+  return out;
+}
 function ledger(a) {
-  const rows = [];
+  let rows = [];
   a.items.forEach(i => {
     const ret = a.retentionReleased ? 0 : num(i.retention);
     rows.push({
@@ -2179,7 +2209,9 @@ function ledger(a) {
   /* البنود من غير تاريخ دي أساس الاتفاق/الحصر فبتيجي فوق،
      وبعدها كل الحركات مرتبة زمنياً مهما كان نوعها */
   const key = r => r.date || (r.k === 'w' ? '0000-00-00' : '9998-00-00');
+  const entry = rows.slice();
   rows.sort((x, y) => key(x).localeCompare(key(y)) || (x.k === 'w' ? -1 : 1));
+  rows = ledDays(a, rows, entry);
   let bal = a.mode === 'lump' ? num(a.agreed) : 0;
   rows.forEach(r => {
     if (r.k === 'w') bal += wDelta(a, r);
@@ -12859,7 +12891,7 @@ autoBackup = async function () { };       // النسخة الأصلية على 
 extBackupNow = async function () { return false; };
 mobileExport = async function () { return false; };
 
-const MOB_VER = '2026-12-30-m16';
+const MOB_VER = '2027-01-02-m17';
 const MOB = {
   loaded: false, base: null, baseAt: '', outbox: [], cfg: null,
   refState: null, refPayIds: null, good: null,
